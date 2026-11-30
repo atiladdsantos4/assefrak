@@ -275,7 +275,7 @@ const ListaAcolhidos = (props) => {
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheaderlistagem.png'}/>
-        <div style={{fontSize:'24px',position:'relative',left:'-80px',top:'-35px',color:'white',fontWeight:'bold'}}>Acolhidos</div>
+        <div style={{fontSize:'24px',position:'relative',left:'-70px',top:'-40px',color:'white',fontWeight:'bold'}}>Acolhidos</div>
         </div>
      )
   }

@@ -31,6 +31,7 @@ class InformacaoTecnica extends Model
         'inf_ssh_url',
         'inf_ssh_senha',
         'inf_versao_laravel',
+        'inf_ambiente',
         'inf_created_at',
         'inf_updated_at',
         'inf_deleted_at',

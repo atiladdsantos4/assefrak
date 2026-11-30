@@ -63,6 +63,8 @@ use App\Http\Controllers\Api\InformacaoTecnicaController;
 use App\Http\Controllers\Api\InfAssefrakController;
 use App\Http\Controllers\Api\VFichaController;
 use App\Http\Controllers\Api\VTratamentoController;
+use App\Http\Controllers\Api\InfoPayController;
+use App\Http\Controllers\Api\MuralController;
 
 
 /*
@@ -151,4 +153,10 @@ Route::apiResource('ficharetorno',FichaRetornoController::class)->middleware('au
 //graficos
 Route::apiResource('vficha', VFichaController::class);
 Route::apiResource('vtratamento', VTratamentoController::class);
+
+//pagamentos
+Route::apiResource('infopay', InfoPayController::class)->middleware('auth:sanctum');
+
+//site
+Route::apiResource('mural', MuralController::class)->middleware('auth:sanctum');
 

@@ -42,7 +42,7 @@ const SectionPortifolio = ({ appName }) => {
             });
 
         });
-  })
+  },[])
 
   return (
      <section id="portfolio" class="portfolio section">
@@ -237,7 +237,7 @@ const SectionPortifolio = ({ appName }) => {
               <div class="portfolio-card">
                 <div class="portfolio-image">
                   <img src={imagem+'portfolio/portfolio-5.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio/portfolio-overlay">
+                  <div class="portfolio-overlay">
                     <div class="overlay-actions">
                       <a href={imagem+'portfolio/portfolio-5.webp'} target='_blank' title="Editorial Design" data-gallery="portfolio-gallery-print" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
                       <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>

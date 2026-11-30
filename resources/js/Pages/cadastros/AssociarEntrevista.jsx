@@ -288,7 +288,7 @@ useEffect(()=>{
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheadercadastro.png'}/>
-        <div style={{fontSize:'17px',position:'relative',left:'-48px',top:'-40px',color:'white',fontWeight:'bold',lineHeight:'20px'}}>
+        <div style={{fontSize:'19px',position:'relative',left:'-48px',top:'-40px',color:'white',fontWeight:'bold',lineHeight:'20px'}}>
             Associar Entrevistas<br/> a Tratamento
          </div>
         </div>

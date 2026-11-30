@@ -323,8 +323,8 @@ const ListaSono = (props) => {
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheaderlistagem.png'}/>
-        <div style={{fontSize:'20px',position:'relative',left:'-60px',top:'-40px',color:'white',fontWeight:'bold',lineHeight:'20px'}}>
-            Cognição /<br/> Sono
+        <div style={{fontSize:'20px',position:'relative',left:'-60px',top:'-32px',color:'white',fontWeight:'bold',lineHeight:'20px'}}>
+            Cognição / Sono
          </div>
         </div>
     )

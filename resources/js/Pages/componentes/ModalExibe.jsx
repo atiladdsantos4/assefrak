@@ -17,10 +17,17 @@ const ModalExibe = (props) => {
   const [showclasse, setShowclasse] = useState('danger')
   const inputRef = useRef(null)
 
-  useEffect(()=>{
-      setSenha('')
-       inputRef.current?.focus();
-  },[open])
+  useEffect(() => {
+    if (open) {
+        setSenha('');
+
+        const timer = setTimeout(() => {
+            inputRef.current?.focus();
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }
+  }, [open]);
 
   const VerificaSenha = () =>{
     setLoad(true)
@@ -74,7 +81,6 @@ const ModalExibe = (props) => {
       <CModal
         backdrop="static"
         visible={open}
-        onOpened={() => inputRef.current?.focus()}
         onClose={() => close()}
         aria-labelledby="StaticBackdropExampleLabel"
       >
@@ -86,11 +92,17 @@ const ModalExibe = (props) => {
          <CAlert visible={show} color={showclasse} >{texto}</CAlert>
         <CModalBody>
           <CFormInput
-            ref={inputRef}
-            className='form-control'
-            label="Informe a senha"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
+                ref={inputRef}
+                className='form-control'
+                label="Informe a senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !load) {
+                        e.preventDefault();
+                        VerificaSenha();
+                    }
+                }}
           />
         </CModalBody>
         <CModalFooter>

@@ -1,117 +1,109 @@
-import { React, useEffect, useState, Suspense,lazy } from 'react';
+
+import { useEffect, useState, Suspense } from 'react';
 import axios from 'axios';
-import Footer from './componentes/Footer';
+
 import FooterAdmin from './componentes/FooterAdmin';
 import HeaderAdmin from './componentes/HeaderAdmin';
-import Acolhido from './cadastros/Acolhido';
-import Passe from './cadastros/Passe';
-import ListaAcolhidos from './listagem/ListaAcolhidos';
-import ListaPasses from './listagem/ListaPasses';
-import ListaFocoEnergetico from './listagem/ListaFocoEnergetico';
-import FocoEnergetico from './cadastros/FocoEnergetico';
-import CondicaoEnergetica from './cadastros/CondicaoEnergetica';
-import ListaCondicaoEnergetica from './listagem/ListaCondicaoEnergetica';
-import ListaFortalecimento from './listagem/ListaFortalecimento';
-import Fortalecimento from './cadastros/Fortalecimento';
-import ListaLimpeza from './listagem/ListaLimpeza';
-import Limpeza from './cadastros/Limpeza';
-import Alerta from './cadastros/Alerta';
-import ListaAlerta from './listagem/ListaAlerta';
-import TipoTratamento from './cadastros/TipoTratamento';
-import ListaTipoTratamento from './listagem/ListaTipoTratamento';
-import Ficha from './cadastros/Ficha';
-import Colaborador from './cadastros/Colaborador';
-import ListaColaboradores from './listagem/ListaColaboradores';
-import Tratamento from './cadastros/Tratamento';
-import ListaTratamentos from './listagem/ListaTratamentos';
-import Ocupacao from './cadastros/Ocupacao';
-import ListaOcupacao from './listagem/ListaOcupacao';
-import ControlePresenca from './cadastros/ControlePresenca';
-import ListaPublicoFoco from './listagem/ListaPublicoFoco';
-import PubicoFoco from './cadastros/PublicoFoco';
-import Evento from './cadastros/Evento';
-import ListaEventos from './listagem/ListaEventos';
-import ListaCategoriaEvento from './listagem/ListaCategoriaEvento';
-import CategoriaEvento from './cadastros/CategoriaEvento';
-import ListaPalestra from './listagem/ListaPalestra';
-import Palestra from './cadastros/Palestra';
-import ListaOcorrenciaPasse from './listagem/ListaOcorrenciaPasse';
-import OcorrenciaPasse from './cadastros/OcorrenciaPasse';
-import Cursos from './cadastros/Cursos';
-import ListaCursos from './listagem/ListaCursos';
-import ListaAutores from './listagem/ListaAutores';
-import Autor from './cadastros/Autor';
-import ListaEditoras from './listagem/ListaEditoras';
-import Editora from './cadastros/Editora';
-import ListaLivros from './listagem/ListaLivros';
-import Livros from './cadastros/Livros';
-import PrecoLivro from './cadastros/PrecoLivro';
-import Pix from './cadastros/Pix';
-import ListaStatusTratamento from './listagem/ListaStatusTratamento';
-import Status from './cadastros/Status';
-import ListaPresenca from './listagem/ListaPresenca';
-import ListaCategoriaVideo from './listagem/ListaCategoriaVideo';
-import CategoriaVideo from './cadastros/CategoriaVideo';
-import Video from './cadastros/Video';
-import ListaVideo from './listagem/ListaVideo';
-import ListaDepartamento from './listagem/ListaDepartamento';
-import Departamento from './cadastros/Departamento';
-import ListaEntradasEstoque from './listagem/ListaEntradasEstoque';
-import EntradaEstoque from './cadastros/EntradaEstoque';
-import ListaSaidasEstoque from './listagem/ListaSaidasEstoque';
-import SaidaEstoque from './cadastros/SaidaEstoque';
-import Apresentacao from './cadastros/Apresentacao';
-import ListaApresentacao from './listagem/ListaApresentacao';
-import FichaEntrevista from './cadastros/FichaEntrevista';
-import Humor from './cadastros/Humor';
-import ListaHumor from './listagem/ListaHumor';
-import Reativo from './cadastros/Reativo';
-import ListaReativo from './listagem/ListaReativo';
-import ListaPassivos from './listagem/ListaPassivos';
-import Passivo from './cadastros/Passivo';
-import ListaSono from './listagem/ListaSono';
-import Sono from'./cadastros/Sono';
-import ListaGravidade from './listagem/ListaGravidade';
-import Gravidade from './cadastros/Gravidade';
-import ListaRelatadas from './listagem/ListaRelatadas';
-import Relatadas from './cadastros/Relatadas';
-import DiaPasse from './cadastros/DiaPasse';
-import ListaDiaPasse from './listagem/ListaDiaPasse';
-import ListaOrientacaoCasa from './listagem/ListaOrientacaoCasa';
-import OrientacaoCasa from './cadastros/OrientacaoCasa';
-import OrientacaoExterna from './cadastros/OrientacaoExterna';
-import ListaOrientacaoExterna from './listagem/ListaOrientacaoExterna';
-import ListaFichaEntrevista from './listagem/ListaFichaEntrevista';
-import AssociarEntrevista from './cadastros/AssociarEntrevista';
-import FaixaIdade from './cadastros/FaixaIdade';
-import ListaFaixaIdade from './listagem/ListaFaixaIdade';
-import TipoFuncionalidade from './cadastros/TipoFuncionalidade';
-import ListaTipoFuncionalidade from './listagem/ListaTipoFuncionalidade';
-import Funcionalidade from './cadastros/Funcionalidade';
-import ListaFuncionalidade from './listagem/ListaFuncionalidade';
-import Menu from './cadastros/Menu';
-import ListaMenu from './listagem/ListaMenu';
-import InfTecnica from './cadastros/InfTecnica';
-import ListaInfTecnica from './listagem/ListaInfTecnica';
-import { faLeaf } from '@fortawesome/free-solid-svg-icons';
-import InfAssefrak from './cadastros/InfAssefrak';
-import ListaInfAssefrak from './listagem/ListaInfAssefrak';
 import ModalPesquisa from './componentes/ModalPesquisa';
-import GraficoEntrevista from './graficos/GraficoEntrevista';
-import GraficoTratamento from './graficos/GraficoTratamento';
 
-/*
-Humor
-Reativos
-Passivos
-Sono
-Gravidade
-Relatadas
-DiaPasse
-OrientacaoCasa
-OrientacaoExterna
-*/
-
+import {
+    Acolhido,
+    Passe,
+    ListaAcolhidos,
+    ListaPasses,
+    ListaFocoEnergetico,
+    FocoEnergetico,
+    CondicaoEnergetica,
+    ListaCondicaoEnergetica,
+    ListaFortalecimento,
+    Fortalecimento,
+    ListaLimpeza,
+    Limpeza,
+    Alerta,
+    ListaAlerta,
+    TipoTratamento,
+    ListaTipoTratamento,
+    Ficha,
+    Colaborador,
+    ListaColaboradores,
+    Tratamento,
+    ListaTratamentos,
+    Ocupacao,
+    ListaOcupacao,
+    ControlePresenca,
+    ListaPublicoFoco,
+    PubicoFoco,
+    Evento,
+    ListaEventos,
+    ListaCategoriaEvento,
+    CategoriaEvento,
+    ListaPalestra,
+    Palestra,
+    ListaOcorrenciaPasse,
+    OcorrenciaPasse,
+    Cursos,
+    ListaCursos,
+    ListaAutores,
+    Autor,
+    ListaEditoras,
+    Editora,
+    ListaLivros,
+    Livros,
+    PrecoLivro,
+    Pix,
+    ListaStatusTratamento,
+    Status,
+    ListaPresenca,
+    ListaCategoriaVideo,
+    CategoriaVideo,
+    Video,
+    ListaVideo,
+    ListaDepartamento,
+    Departamento,
+    ListaEntradasEstoque,
+    EntradaEstoque,
+    ListaSaidasEstoque,
+    SaidaEstoque,
+    Apresentacao,
+    ListaApresentacao,
+    FichaEntrevista,
+    Humor,
+    ListaHumor,
+    Reativo,
+    ListaReativo,
+    ListaPassivos,
+    Passivo,
+    ListaSono,
+    Sono,
+    ListaGravidade,
+    Gravidade,
+    ListaRelatadas,
+    Relatadas,
+    DiaPasse,
+    ListaDiaPasse,
+    ListaOrientacaoCasa,
+    OrientacaoCasa,
+    OrientacaoExterna,
+    ListaOrientacaoExterna,
+    ListaFichaEntrevista,
+    AssociarEntrevista,
+    FaixaIdade,
+    ListaFaixaIdade,
+    TipoFuncionalidade,
+    ListaTipoFuncionalidade,
+    Funcionalidade,
+    ListaFuncionalidade,
+    Menu,
+    ListaMenu,
+    InfTecnica,
+    ListaInfTecnica,
+    InfAssefrak,
+    ListaInfAssefrak,
+    GraficoEntrevista,
+    GraficoTratamento,
+    Mural,
+    ListaMural
+} from './imports';
 
 // The Main component receives props passed from the Laravel controller
 const Main = ({ appName }) => {
@@ -121,7 +113,8 @@ const Main = ({ appName }) => {
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
   const [view,setView] = useState(null)
-  const [telaatual,setTelaatual] = useState('GrafEntrevistas');
+  const [telaatual,setTelaatual] = useState('Mural');
+  const [ambiente,setAmbiente] = useState(null);
   const [param,setParam] = useState(null);
   const [paramestado,setParamestado] = useState(null);
   const [paramacolhido,setParamacolhido] = useState(null);
@@ -454,7 +447,7 @@ const Main = ({ appName }) => {
 
         case "InfTecnica":
           return (
-            <InfTecnica tela={setTelaatual} param={param}/>
+            <InfTecnica tela={setTelaatual} param={param} mudaambiente={setAmbiente}/>
           )
         break
 
@@ -485,6 +478,15 @@ const Main = ({ appName }) => {
         case "GrafTratamentos":
             return (<GraficoTratamento tela={setTelaatual} param={param} />)
         break;
+
+        case "Mural":
+            return (<Mural tela={setTelaatual} param={param} />)
+        break;
+
+        case "ListaMural":
+            return(<ListaMural tela={setTelaatual} altera={setParam}/>)
+        break
+
      }
   }
 
@@ -497,6 +499,7 @@ if (listamenu.length === 0) {
         <>
             <ModalPesquisa open={openmodal} close={() => setOpenmodal(false)} ExibeTela={setTelaatual}/>
             <HeaderAdmin
+                amb={ambiente}
                 lista={listamenu}
                 tela={setTelaatual}
                 alteraficha={setParamacolhido}

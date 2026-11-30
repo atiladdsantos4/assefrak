@@ -23,6 +23,7 @@ import Carrosel from './componentes/Carrosel';
 import ModalProgramacao from './componentes/ModalProgramacao';
 import ModalCursos from './componentes/ModalCursos';
 import SectionLivraria from './sections/SectionLivaria';
+import SectionHistoria from './sections/SectionHistoria';
 import { ModalQrCode } from './componentes/ModalQrCode';
 
 
@@ -125,6 +126,7 @@ useEffect(() => {
          {/* <ModalQrCode livro={livro} autor={autor} valor={preco}  copia={copia} imagem={img} isOpen={openmodallivro} close={setOpenmodallivro}/> */}
          <Header clickevento={setEstevento} clickpalestra={setEstpalestra} opencursos={setModalcurso}/>
             <main className="main">
+                <SectionHistoria mudatela={setTela}/>
                 <SectionOurStory mudatela={setTela}/>
                 {/* <!-- Hero Section --> */}
                 <SectionHero mudatela={setTela}/>

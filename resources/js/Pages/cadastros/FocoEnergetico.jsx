@@ -246,7 +246,7 @@ const ImageHeader = () =>{
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheadercadastro.png'}/>
-        <div style={{fontSize:'20px',position:'relative',left:'-50px',top:'-33px',color:'white',fontWeight:'bold'}}>Focos Energéticos</div>
+        <div style={{fontSize:'20px',position:'relative',left:'-50px',top:'-35px',color:'white',fontWeight:'bold'}}>Focos Energéticos</div>
         </div>
     )
 }

@@ -25,6 +25,7 @@ class InformacaoTecnicaResource extends JsonResource
             'inf_ssh_url' => $this->inf_ssh_url,
             'inf_ssh_senha' => $this->inf_ssh_senha,
             'inf_versao_laravel' => $this->inf_versao_laravel,
+            'inf_ambiente' => $this->inf_ambiente,
 
             'inf_created_at' => $this->inf_created_at
                 ? Carbon::parse($this->inf_created_at)->format('d/m/Y H:i:s')

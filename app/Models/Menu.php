@@ -41,7 +41,9 @@ class Menu extends Model
     // }
 
     public function secondlevel(){ //--> especilidade
-      return $this->hasMany(Menu::class, 'men_id_pai', 'men_id_men')->with('secondlevel');
+      return $this->hasMany(Menu::class, 'men_id_pai', 'men_id_men')
+      ->orderBy('men_position')
+      ->with('secondlevel');
       //->makeHidden(['dataini', 'datafim']);
     }
 

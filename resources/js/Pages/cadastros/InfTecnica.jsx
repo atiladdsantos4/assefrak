@@ -2,7 +2,7 @@ import { React, useEffect, useState, useRef } from 'react';
 import {
   CCard, CCardBody, CCardHeader, CCol, CButton, CForm,
   CFormInput, CFormTextarea, CSpinner, CToaster, CToast,
-  CToastBody, CToastClose, CPlaceholder,CBadge
+  CToastBody, CToastClose, CPlaceholder,CBadge,CFormSelect
 } from '@coreui/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faList, faSave, faBars } from '@fortawesome/free-solid-svg-icons';
@@ -11,10 +11,12 @@ import ModalExibe from '../componentes/ModalExibe';
 
 // Cadastro de Informação Técnica
 const InfTecnica = (props) => {
-  const { tela } = props;
+  const { tela,mudaambiente } = props;
   const imagem = import.meta.env.VITE_APP_ENDPOINT_IMG;
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API;
+  const endpointdev = import.meta.env.VITE_APP_ENDPOINT
   const token = import.meta.env.VITE_APP_TOKEN;
+  const firstRender = useRef(true);
 
   const [validated, setValidated] = useState(false);
   const [loadpage, setLoadpage] = useState(false);
@@ -39,8 +41,23 @@ const InfTecnica = (props) => {
   const [versao, setVersao] = useState('');
   const [cadastro, setCadastro] = useState('');
   const [toast, addToast] = useState();
+  const [ambiente, setAmbiente] = useState('')
+  const [listaambiente, setListaAmbiente] = useState([
+    {value:'',option:'Selecione o Ambiente'},
+    {value:'homologation',option:'Homologação'},
+    {value:'production',option:'Produção'}
+  ]);
   const toaster = useRef(null);
   const style_placeholder = { paddingBottom: '15px' };
+
+  //const
+
+//   const listaenv =[
+//     {value:'',option:'Selecione O Ambiente'},
+//     {value:'homologation',option:'pgsqlassefrakhomo'},
+//     {value:'production',option:'pgsqlassefrak'}
+//   ]
+
 
   const config = {
     headers: {
@@ -49,6 +66,13 @@ const InfTecnica = (props) => {
       Authorization: 'Bearer ' + token,
     },
   };
+
+  const configAmbiente = {
+    headers: {
+        Accept: 'application/json',
+    },
+    withCredentials: true,
+};
 
   useEffect(() => {
     const fetchData = async () => {
@@ -133,7 +157,7 @@ const InfTecnica = (props) => {
     formData.append('inf_ssh_url', sshurl);
     formData.append('inf_ssh_senha', sshsenha);
     formData.append('inf_versao_laravel', versao);
-
+    formData.append('inf_ambiente', ambiente);
     if (erro === false && idinf == null) {
       setLoadsave(true);
       axios.post(`${endpoint}/informacao-tecnica`, formData, config)
@@ -162,6 +186,47 @@ const InfTecnica = (props) => {
     }
   };
 
+  useEffect(() => {
+
+    if (firstRender.current) {
+        firstRender.current = false;
+        return;
+    }
+    if (ambiente !== '') {
+        axios.post(
+            `${endpointdev}/database-mode/${ambiente}`,
+            {},
+            configAmbiente
+        )
+        .then(response => {
+            if (response.data.status) {
+                // console.log('1 - Server confirmed');
+                // console.log('2 - mudaambiente:', mudaambiente);
+                mudaambiente(ambiente);
+                addToast(
+                    CompToast(
+                        `Ambiente ${ambiente} atualizado com sucesso!`,
+                        'success'
+                    )
+                );
+                setTimeout(() => {
+                    const element = document.getElementById('idtoast');
+                    if (element) {
+                            element.classList.remove('show');
+                            element.remove();
+                    }
+                    // document.getElementById('idtoast').classList.remove('show');
+                    // document.getElementById('idtoast').remove();
+                    window.location.reload();
+                }, 2000);
+            }
+        })
+        .catch(error => {
+            console.log(error);
+        });
+    }
+  }, [ambiente]);
+
   const ImageHeader = () => (
     <div style={{ position: 'relative', top: '4px' }}>
       <img className="img-fluid" style={{ borderRadius: '5px' }}
@@ -177,7 +242,7 @@ const InfTecnica = (props) => {
     //let valor = isedit && !exibe ? '' : value;
     loadpage
       ? <div style={style_placeholder}><CPlaceholder className="grad68full" xs={12} size="lg" /></div>
-      : <CFormInput className={turvo} id={id} label={label} value={value}
+      : <CFormInput className={turvo} id={id} label={label} value={value}  autoComplete={turvo === 'texto-turvo' ? 'off' : undefined}
           onChange={(e) => onChange(e.target.value)} maxLength={maxLength}
           feedbackInvalid={feedbackInvalid} required />
   )
@@ -187,8 +252,16 @@ const InfTecnica = (props) => {
       ? <div style={style_placeholder}><CPlaceholder className="grad68full" xs={12} size="lg" /></div>
       : <CFormTextarea className={turvo} id={id} label={label} value={value}
           onChange={(e) => onChange(e.target.value)} rows={4} maxLength={1500}
-          feedbackInvalid={feedbackInvalid} required />
+          feedbackInvalid={feedbackInvalid} autoComplete={turvo === 'texto-turvo' ? 'off' : undefined} required />
   );
+
+  const CompEnv = () =>{
+    return(
+        listaambiente.map((item,index)=>{
+        return(<option key={index} value={item.value}>{item.option}</option>)
+        })
+    )
+  }
 
   return (
     <div data-aos="zoom-in">
@@ -222,6 +295,21 @@ const InfTecnica = (props) => {
                 <CCol md={6}>{CompInput('SSH URL', sshurl, setSshurl, 'idSshUrl', 100, 'Informe a SSH URL')}</CCol>
                 <CCol md={6}>{CompInput('SSH Senha', sshsenha, setSshsenha, 'idSshSenha', 100, 'Informe a SSH Senha')}</CCol>
                 <CCol md={6}>{CompInput('Versão Laravel', versao, setVersao, 'idVersaoLaravel', 150, 'Informe a Versão Laravel')}</CCol>
+                <CCol md={6}>
+                    <CFormSelect
+                            id="idTipo"
+                            label="Ambiente de Trabalho"
+                            value={ambiente}
+                            className={turvo}
+                            feedbackInvalid="O Ambiente de Trabalho deve ser informado"
+                            onChange={(e)=>setAmbiente(e.target.value)}
+                            autoComplete={turvo === 'texto-turvo' ? 'off' : undefined}
+                            disabled={turvo === 'texto-turvo'}
+                            required
+                        >
+                       <CompEnv/>
+                    </CFormSelect>
+                </CCol>
                 <CCol xs={12}>
                   <CButton color="primary" type="submit">
                     <FontAwesomeIcon size="lg" icon={faSave} />&nbsp;Salvar {' '}

@@ -251,7 +251,7 @@ const Passe = (props) => {
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheadercadastro.png'}/>
-        <div style={{fontSize:'24px',position:'relative',left:'-50px',top:'-37px',color:'white',fontWeight:'bold'}}>Tipo de Passes</div>
+        <div style={{fontSize:'24px',position:'relative',left:'-50px',top:'-38px',color:'white',fontWeight:'bold'}}>Tipo de Passes</div>
         </div>
     )
   }

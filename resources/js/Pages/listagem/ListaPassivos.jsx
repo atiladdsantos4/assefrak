@@ -340,7 +340,7 @@ const ListaPassivos = (props) => {
         </div>
         <div class="container">
             <CCard>
-                <CCardHeader className="fundo_head"><FontAwesomeIcon size="lg" icon={faPerson} />&nbsp;Listagem de Passivo / Enregia</CCardHeader>
+                <CCardHeader className="fundo_head"><FontAwesomeIcon size="lg" icon={faPerson} />&nbsp;Listagem de Passivo / Energia</CCardHeader>
                 <CCardBody className='mt-1 mb-4'>
                     <div className="mb-4 d-flex align-items-center gap-2">
                         <DescricaoComp title="Ficha de Entrevista" text={'Comportamentos Passivos'}/>

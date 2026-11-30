@@ -147,6 +147,21 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        'pgsqlassefrakhomo' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_HOST', 'jemodb.postgresql.dbaas.com.br'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => 'jemodb',
+            'username' => env('DB_USERNAME', 'jemodb'),
+            'password' => env('DB_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => 'dbassefrakhomo',
+            'prefix_indexes' => true,
+            'schema' => 'dbassefrakhomo',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

@@ -1,9 +1,17 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Http\Request;
+
+use App\Http\Middleware\SelectDatabaseConnection;
+use App\Http\Middleware\HandleInertiaRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,27 +21,32 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
-    })
-    ->withMiddleware(function (Middleware $middleware) {
+
+        // WEB
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
+            SelectDatabaseConnection::class,
+            HandleInertiaRequests::class,
         ]);
-        $middleware->preventRequestForgery (except: [
-            'http://jemosistemas-domain.com/inertia-assefrak/auth/register',
-            'http://jemosistemas-domain.com/inertia-assefrak/auth/login',
-            'http://jemosistemas-domain.com/inertia-assefrak/empresa/*',
-            'https://www.jemosistemas.com.br/inertia-assefrak/public/index.php/auth/register',
-            'https://www.jemosistemas.com.br/inertia-assefrak/public/index.php/auth/login',
-            'http://assefrak-domain.com:8010/inertia-assefrak/auth/register',
-            'http://assefrak-domain.com:8010/inertia-assefrak/auth/login',
-            'http://assefrak-domain.com:8010/inertia-assefrak/empresa/*',
-            'https://www.assefrak.com.br/inertia-assefrak/public/index.php/auth/register',
-            'https://www.assefrak.com.br/inertia-assefrak/public/index.php/auth/login'
+
+        // API
+        $middleware->api(prepend: [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            SelectDatabaseConnection::class,
+        ]);
+
+        // CSRF exceptions
+        $middleware->preventRequestForgery(except: [
+            'auth/register',
+            'auth/login',
+            'empresa/*',
+            'database-mode/*',
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
-    })->create();
+    })
+    ->create();
