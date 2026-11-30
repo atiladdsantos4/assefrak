@@ -11,6 +11,8 @@ use App\Models\EntradaEstoque;
 use App\Http\Resources\SaidaEstoqueResource;
 use App\Models\PrecoLivro;
 use App\Models\LivroPix;
+use App\Models\InfoPay;
+use App\Models\Livro;
 use App\Jobs\ProcessMail;
 
 class SaidaEstoqueController extends Controller
@@ -85,6 +87,37 @@ class SaidaEstoqueController extends Controller
         $saida = SaidaEstoque::create($input);
         $qtdesaida = $disponivel->ene_saida + 1;
         EntradaEstoque::where('ene_id_ene',$disponivel->ene_id_ene)->update(['ene_saida'=> $qtdesaida]);
+        //dados info pay//
+
+        /*
+         protected $fillable = [
+            'inp_order_id',
+            'inp_payload',
+            'inp_checkout_url',
+            'inp_status',
+        ];
+        PENDENTE
+        PAGO
+        CANCELADO
+        ERRO
+        */
+        $livro = Livro::find($input["sae_id_liv"]);
+        $payload = [
+            'items' => [
+                [
+                    'quantity' => $saida->sae_qtde_saida,
+                    'price' => (int) round($livro->precoatual->prl_valor_desconto * 100),
+                    'description' => $livro->liv_titulo . ' - ' . $livro->autor->aut_nome,
+                ],
+            ],
+        ];
+        $request->merge(['inp_order_id' => $saida->sae_id_sae]);
+        $request->merge(['inp_payload' => $payload]);
+        $request->merge(['inp_checkout_url' => 'https://www.assefrak.com.br/checkout']);
+        $request->merge(['inp_status' => 'PENDENTE']);
+        $input = $request->only(['sae_id_liv','sae_email','inp_order_id','inp_payload','inp_checkout_url','inp_status']);
+        InfoPay::create($input);
+
         //dados email//
         //'sae_livro' => $this->entrada->livro->liv_titulo,
         //'sae_autor' => $this->entrada->livro->autor->aut_nome,

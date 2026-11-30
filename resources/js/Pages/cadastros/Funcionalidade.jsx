@@ -5,8 +5,10 @@ import {
   CToaster, CToast, CToastBody, CToastClose, CFormSelect, CPlaceholder,CInputGroup,CBadge,CInputGroupText
 } from '@coreui/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faList, faPerson, faSave,faMagnifyingGlassPlus,faMagnifyingGlassMinus,faCircleXmark } from '@fortawesome/free-solid-svg-icons';
+import { faExpand, faCompress,faList, faPerson, faSave,faMagnifyingGlassPlus,faMagnifyingGlassMinus,faCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 
 // Cadastro de Funcionalidade
 const Funcionalidade = (props) => {
@@ -17,6 +19,7 @@ const Funcionalidade = (props) => {
   const token = import.meta.env.VITE_APP_TOKEN;
 
   const [validated, setValidated] = useState(false);
+  const [expandImage, setExpandImage] = useState(false);
   const [loadpage, setLoadpage] = useState(false);
   const [loadsave, setLoadsave] = useState(false);
   const [loadsaveimage,setLoadsaveimage] = useState(false);
@@ -42,6 +45,14 @@ const Funcionalidade = (props) => {
   const [tamimagem,setTamimagem] = useState(style_imagem_minus)
   const [iconimagem,setIconimagem] = useState(faMagnifyingGlassPlus)
 
+  /*
+  const style_imagem_plus = {width:'110%',zIndex:'20'}
+    const style_imagem_minus = {width:'30%',zIndex:'20'}
+    const [tamimagem,setTamimagem] = useState(style_imagem_minus)
+    const [iconimagem,setIconimagem] = useState(faMagnifyingGlassPlus)
+
+  */
+
   const config = {
     headers: {
       Accept: 'application/json',
@@ -49,6 +60,11 @@ const Funcionalidade = (props) => {
       Authorization: 'Bearer ' + token,
     },
   };
+
+//   useEffect(()=>{
+//        AOS.refreshHard();
+//   },[expandImage])
+
 
   useEffect(() => {
     let data = formatDate(new Date());
@@ -296,7 +312,7 @@ const Funcionalidade = (props) => {
 
         return(
             <>
-                <CFormLabel htmlFor="exampleFormControlInput1">Imagem do Descritivo</CFormLabel><br/>
+                <CFormLabel htmlFor="exampleFormControlInput1">Imagem</CFormLabel><br/>
                 <CInputGroup className="mb-1">
                     <CFormInput
                         ref={inputFileRef}
@@ -325,6 +341,16 @@ const Funcionalidade = (props) => {
            </>
         )
   }
+
+  const expande = (event) =>{
+        if(iconimagem === faMagnifyingGlassPlus){
+           setTamimagem(style_imagem_plus)
+           setIconimagem(faMagnifyingGlassMinus)
+        } else {
+          setTamimagem(style_imagem_minus)
+          setIconimagem(faMagnifyingGlassPlus)
+        }
+   }
 
   return (
     <div data-aos="zoom-in">
@@ -399,6 +425,54 @@ const Funcionalidade = (props) => {
                         readOnly
                         required
                       />)}
+                </CCol>
+                <CCol xs={12}>
+                    <CRow>
+                        <CCol
+                              md={{ span: 8, offset: 4 }}
+                              className={link ? 'show' : 'd-none'}
+                            >
+                                {link !== null && (
+                                    <div className="d-flex flex-column align-items-start">
+
+                                        <div className="d-flex align-items-center gap-2 ms-3 mb-2">
+                                            <FontAwesomeIcon
+                                                className="icone-imagem"
+                                                size="lg"
+                                                icon={expandImage ? faMagnifyingGlassMinus : faMagnifyingGlassPlus}
+                                                onClick={() => setExpandImage(!expandImage)}
+                                            />
+
+                                            <CFormLabel className="small mb-0">
+                                                Imagem do Descritivo
+                                            </CFormLabel>
+                                        </div>
+
+                                        <div>
+                                            <img
+                                                key={expandImage ? 'expandida' : 'normal'}
+                                                data-aos="zoom-in"
+                                                className={expandImage ? 'imagem-expandida' : 'imagem-normal'}
+                                                src={imagem + link}
+                                            />
+                                        </div>
+
+                                    </div>
+                                )}
+                        </CCol>
+
+
+                    </CRow>
+                    {/* <CRow>
+                       <CCol md={4} className='mt-3 mb-3'>
+                            <div className="containerimg">
+                                 <img style={tamimagem} data-aos="zoom-in" src={imagem + link}/>
+                            </div>
+                            <div style={{position:'relative',top:'-125px',display:'flex',justifyContent:'center',alignItems:'center',zIndex:'21'}}>
+                                    <FontAwesomeIcon size="lg" style={{color:'blue',cursor:'pointer'}} icon={iconimagem} onClick={(e)=>expande(e)}/>
+                            </div>
+                       </CCol>
+                    </CRow> */}
                 </CCol>
                 <CCol xs={12}>
                   <CButton color="primary" type="submit">

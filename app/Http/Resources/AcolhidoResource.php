@@ -31,7 +31,7 @@ class AcolhidoResource extends JsonResource
                 'aco_telefone' => $this->aco_telefone,
                 'aco_ativo' => $this->aco_ativo,
                 'aco_faixa' => $this->aco_faixa,
-                'aco_desc_faixa' => $this->faixa->fai_descricao,
+                'aco_desc_faixa' => $this->faixa->fai_descricao ?? null,
                 'aco_uf_sigla' => $this->estado->est_sigla,
                 'aco_estado' => $this->estado->est_codigo,
                 'aco_cidade' => $this->cidade->cid_descricao,

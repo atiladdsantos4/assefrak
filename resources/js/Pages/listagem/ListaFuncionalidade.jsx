@@ -127,7 +127,7 @@ const ListaFuncionalidade = (props) => {
                     <CTableDataCell>{item.fun_menu?.men_name ?? item.men_name}</CTableDataCell>
                     <CTableDataCell>{item.fun_link}</CTableDataCell>
                     <CTableDataCell>{item.fun_created_at}</CTableDataCell>
-                    <CTableDataCell style={{textAlign:'center'}}><ItensAcao load={item.fun_loadexclui} id={item.fun_id_fun}/></CTableDataCell>
+                    <CTableDataCell style={{textAlign:'center',whiteSpace:'nowrap'}}><ItensAcao load={item.fun_loadexclui} id={item.fun_id_fun}/></CTableDataCell>
                     {/* <CTableDataCell style={{textAlign:'center'}}></CTableDataCell> */}
                     </CTableRow>
                )

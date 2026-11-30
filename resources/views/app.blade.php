@@ -28,6 +28,7 @@
     <link href="{{asset('assets/css/cad.css')}}" rel="stylesheet"></link>
     <link href="{{asset('assets/css/footer_admin.css')}}" rel="stylesheet"></link>
     <link href="{{asset('assets/css/swiper.css')}}" rel="stylesheet"></link>
+    <link href="{{asset('assets/css/MuralCarousel.css') }}" rel="stylesheet">
 
 
     <!-- =======================================================

@@ -365,7 +365,7 @@ const ListaFocoEnergetico = (props) => {
     return(
       <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheaderlistagem.png'}/>
-        <div style={{fontSize:'20px',position:'relative',left:'-50px',top:'-33px',color:'white',fontWeight:'bold'}}>
+        <div style={{fontSize:'20px',position:'relative',left:'-50px',top:'-36px',color:'white',fontWeight:'bold'}}>
           Focos Energéticos
         </div>
       </div>

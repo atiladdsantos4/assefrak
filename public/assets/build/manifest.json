@@ -1,0 +1,63 @@
+{
+  "_fonts.DF9GMzII.css": {
+    "file": "assets/fonts.DF9GMzII.css",
+    "src": "_fonts.DF9GMzII.css"
+  },
+  "_instrument-sans-400-normal.D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal.D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal.D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal.DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal.DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal.DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal.Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal.Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal.Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal.Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal.Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal.Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal.B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal.B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal.B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal.B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal.B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal.B9e8oLYv.woff"
+  },
+  "public/assets/img/telas/AssefrakHeader.png": {
+    "file": "assets/AssefrakHeader.Cpz25B8P.png",
+    "src": "public/assets/img/telas/AssefrakHeader.png"
+  },
+  "public/assets/img/telas/LogoFooter01.png": {
+    "file": "assets/LogoFooter01.BHdere8X.png",
+    "src": "public/assets/img/telas/LogoFooter01.png"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app.DYLI82Uu.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.jsx": {
+    "file": "assets/app.BCzfzOeh.js",
+    "name": "app",
+    "src": "resources/js/app.jsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/app.jsx"
+    ],
+    "css": [
+      "assets/app.CJMwdl69.css"
+    ],
+    "assets": [
+      "assets/LogoFooter01.BHdere8X.png",
+      "assets/AssefrakHeader.Cpz25B8P.png"
+    ]
+  }
+}

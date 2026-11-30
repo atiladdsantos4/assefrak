@@ -1131,6 +1131,7 @@ const Tratamento = (props) => {
                                                 value={acolhido}
                                                 feedbackInvalid="O Acolhido deve ser informado"
                                                 onChange={(e)=>mudaAcolhido(e.target.value)}
+                                                disabled={turvo === 'texto-turvo'}
                                                 required
                                              className={turvo}>
                                             <CompAcolhido/>
@@ -1146,6 +1147,7 @@ const Tratamento = (props) => {
                                                 value={colaborador}
                                                 feedbackInvalid="O Entrevistador deve  ser informado"
                                                 onChange={(e)=>setColaborador(e.target.value)}
+                                                disabled={turvo === 'texto-turvo'}
                                                 required
                                              className={turvo}>
                                             <CompColaborador/>
@@ -1196,6 +1198,7 @@ const Tratamento = (props) => {
                                                 value={tipotratamento}
                                                 feedbackInvalid="O tipo de Tratamento deve ser informado"
                                                 onChange={(e)=>setTipotratamento(e.target.value)}
+                                                disabled={turvo === 'texto-turvo'}
                                                 required
                                              className={turvo}>
                                             <CompTipoPasse/>
@@ -1211,6 +1214,7 @@ const Tratamento = (props) => {
                                                 value={status}
                                                 feedbackInvalid="O Status Tratamento deve ser informado"
                                                 onChange={(e)=>setStatus(e.target.value)}
+                                                disabled={turvo === 'texto-turvo'}
                                                 required
                                              className={turvo}>
                                             <CompStatus/>
@@ -1291,7 +1295,7 @@ const Tratamento = (props) => {
                                             : (<>
                                             <CCol className="mt-2 mb-3" md={12} xs={12}><div style={{width:'200px'}}><CBadge className="badgeazul">INFORMAÇÕES E OCORRÊNCIAS DURANTE OS PASSES:</CBadge></div></CCol>
                                             <div>
-                                                <CButton size="sm" color="primary" style={{background:'#6895C1'}} className="mt-2 mb-3" onClick={(e)=>AbreModal()}>
+                                                <CButton size="sm" className={turvo} disabled={turvo === 'texto-turvo'} color="primary" style={{background:'#6895C1'}} className="mt-2 mb-3" onClick={(e)=>AbreModal()}>
                                                     Nova Ocorrência&nbsp;<FontAwesomeIcon size="lg" icon={faCirclePlus} />
                                                     </CButton>
                                             </div>
@@ -1305,7 +1309,7 @@ const Tratamento = (props) => {
                                                             <CTableHeaderCell className='clthinterno' style={{textAlign:'center',borderRadius:'0px 5px 0px 0px'}} scope="col">Acão</CTableHeaderCell>
                                                         </CTableRow>
                                                     </CTableHead>
-                                                    <CTableBody>
+                                                    <CTableBody className={turvo}>
                                                         {/* <CorpoTabela lista={listaocorrenciapasse} estado={est}/> */}
                                                         {loadpage == false || loadtabela == false
                                                         ? (<CorpoTabela lista={listaocorrenciapasse} estado={est}/>)

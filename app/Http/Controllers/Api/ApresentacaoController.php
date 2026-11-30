@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Response;
 use App\Models\Apresentacao;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Resources\ApresentacaoResource;
+use Illuminate\Support\Facades\Storage;
 
 
 

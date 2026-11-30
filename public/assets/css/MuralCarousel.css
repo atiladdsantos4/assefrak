@@ -1,0 +1,124 @@
+
+
+
+/* =================================
+   ASSEFRAK - MURAL CAROUSEL
+================================= */
+
+.mySwiper {
+    --swiper-navigation-color: #ffffff;
+    --swiper-navigation-size: 36px;
+    --swiper-navigation-sides-offset: 10%;
+
+    --swiper-pagination-color: #269fe1;
+    --swiper-pagination-progressbar-bg-color: rgba(38, 159, 225, 0.20);
+    --swiper-pagination-progressbar-size: 4px;
+}
+
+/* Progress bar */
+.mySwiper .swiper-pagination-progressbar {
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Horizontal spacing */
+#mural .container:has(.mySwiper) {
+    padding-left: 40px;
+    padding-right: 40px;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+    #mural .container:has(.mySwiper) {
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+}
+
+/* =================================
+   ASSEFRAK CIRCULAR NAVIGATION
+================================= */
+
+.mySwiper .swiper-button-prev,
+.mySwiper .swiper-button-next {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center, center !important;
+    background-size: 25px 25px, 100% 100% !important;
+    box-shadow: 0 3px 10px rgba(28, 5, 159, 0.25) !important;
+    transition: transform 0.25s ease,
+                filter 0.25s ease,
+                box-shadow 0.25s ease !important;
+}
+
+/* Suppress Swiper's pseudo-element icons */
+#mural .mySwiper .swiper-button-prev::before,
+#mural .mySwiper .swiper-button-prev::after,
+#mural .mySwiper .swiper-button-next::before,
+#mural .mySwiper .swiper-button-next::after {
+    content: none !important;
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    font-size: 0 !important;
+}
+
+/* Previous: crisp white ring and left chevron + original gradient */
+#mural .mySwiper .swiper-button-prev {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.25' fill='none' stroke='%23fff' stroke-width='1.25'/%3E%3Cpath d='M9.5 4.7 6.2 8l3.3 3.3' fill='none' stroke='%23fff' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+        linear-gradient(to right, #1c059f, #007bff) !important;
+}
+
+/* Next: crisp white ring and right chevron + original gradient */
+#mural .mySwiper .swiper-button-next {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.25' fill='none' stroke='%23fff' stroke-width='1.25'/%3E%3Cpath d='m6.5 4.7 3.3 3.3-3.3 3.3' fill='none' stroke='%23fff' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+        linear-gradient(to right, #1c059f, #007bff) !important;
+}
+
+/* Hide Swiper's actual inline SVG navigation icons */
+.mySwiper .swiper-navigation-icon {
+    display: none !important;
+}
+
+/* Hover transition */
+.mySwiper .swiper-button-prev:hover,
+.mySwiper .swiper-button-next:hover {
+    filter: brightness(1.12);
+    transform: scale(1.08);
+    box-shadow: 0 5px 15px rgba(28, 5, 159, 0.35) !important;
+}
+
+/* =================================
+   MOBILE
+================================= */
+
+@media (max-width: 575px) {
+    #mural .container:has(.mySwiper) {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .mySwiper {
+        --swiper-navigation-size: 26px;
+        --swiper-navigation-sides-offset: 5px;
+    }
+
+    .mySwiper .swiper-button-prev,
+    .mySwiper .swiper-button-next {
+        width: 36px !important;
+        height: 36px !important;
+        background-size: 19px 19px, 100% 100% !important;
+    }
+}
+

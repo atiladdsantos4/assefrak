@@ -141,7 +141,17 @@ const SectionEventos = (props) => {
                 let result_evento = responses[0]
                 let result_calendar = responses[1]
                 let result_grupo = responses[2]
-                setListafiltro(result_evento.data.data)
+                const vet_eve = [...result_evento.data.data].sort(
+                        (a, b) => b.eve_datasort.localeCompare(a.eve_datasort)
+                );
+                console.table(
+                    vet_eve.map(item => ({
+                        id: item.eve_id_eve,
+                        titulo: item.eve_titulo,
+                        data: item.eve_datasort
+                    }))
+                );
+                setListafiltro(vet_eve);
                 let array_cat = result_grupo.data.data
                 let obj = {
                     "cae_id_cae": 0,
@@ -156,10 +166,6 @@ const SectionEventos = (props) => {
                 const uniqueCategories = [...new Set(result_calendar.data.data.map(item => item.semana_ano))];
                 console.log(uniqueCategories);
                 setSemanas(uniqueCategories)
-                /*
-                Listapale(result.data.data.sort((a,b)=>b.pal_datasort - a.pal_datasort ))
-                setListafiltro(result.data.data.sort((a,b)=>b.pal_datasort - a.pal_datasort ))
-                */
                 let tam = result_evento.data.data.length
                 setQtderegistros(tam)
                 let res = tam / qtderegistrospagina
@@ -182,7 +188,7 @@ const SectionEventos = (props) => {
                     setRegistroini(1)
                     setRegistrofim(qtderegistrospagina)
                 }
-                setListaeventos(result_evento.data.data.slice(0,qtderegistrospagina))
+                setListaeventos(vet_eve.slice(0,qtderegistrospagina))
                 setLoadpage(true)
 
             }

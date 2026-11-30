@@ -1176,7 +1176,7 @@ const FichaEntrevista = (props) => {
      return(
         <div style={{position:'relative',top:'4px'}}>
         <img class="img-fluid" style={{borderRadius:'5px'}} src={imagem+'telas/logoheadercadastro.png'}/>
-        <div style={{fontSize:'24px',position:'relative',left:'-65px',top:'-35px',color:'white',fontWeight:'bold'}}>
+        <div style={{fontSize:'24px',position:'relative',left:'-65px',top:'-38px',color:'white',fontWeight:'bold'}}>
             Ficha Entrevistas
          </div>
         </div>
@@ -1275,6 +1275,7 @@ const FichaEntrevista = (props) => {
                                                 label="Paciente Acolhido"
                                                 value={acolhido}
                                                 feedbackInvalid="O Acolhido deve ser informado"
+                                                disabled={turvo === 'texto-turvo'}
                                                 onChange={(e)=>mudaAcolhido(e.target.value)}
                                                 required
                                             >
@@ -1290,6 +1291,7 @@ const FichaEntrevista = (props) => {
                                                 label="Entrevistador (Colaborador)"
                                                 value={colaborador}
                                                 feedbackInvalid="O Entrevistador deve  ser informado"
+                                                disabled={turvo === 'texto-turvo'}
                                                 onChange={(e)=>setColaborador(e.target.value)}
                                                 required
                                             >
@@ -1310,7 +1312,7 @@ const FichaEntrevista = (props) => {
                                                     required
                                                 />)}
                                         </CCol>
-                                        <CCol md={6} className={turvo}>
+                                        <CCol md={6} className={`mt-3 ${turvo}`}>
                                                 { loadpage
                                                 ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
                                                 : (
@@ -1344,49 +1346,15 @@ const FichaEntrevista = (props) => {
                                                 ></CFormTextarea>
                                                 </CCol>
                                             </>)}
-                                        {/* <CCol md={6}>
-                                            { loadpage
-                                            ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
-                                            : (
-                                            <CFormSelect
-                                                id="idTipo"
-                                                label="Tipo de FichaEntrevista"
-                                                value={tipotratamento}
-                                                feedbackInvalid="O tipo de FichaEntrevista deve ser informado"
-                                                onChange={(e)=>setTipotratamento(e.target.value)}
-                                                required
-                                            >
-                                            <CompTipoPasse/>
-                                            </CFormSelect>)}
-                                        </CCol>
-                                        <CCol md={6}>
-                                            { loadpage
-                                            ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
-                                            : (
-                                            <CFormSelect
-                                                id="idStatus"
-                                                label="Status FichaEntrevista"
-                                                value={status}
-                                                feedbackInvalid="O Status FichaEntrevista deve ser informado"
-                                                onChange={(e)=>setStatus(e.target.value)}
-                                                required
-                                            >
-                                            <CompStatus/>
-                                            </CFormSelect>)}
-                                        </CCol> */}
                                     </CRow>
-                                    {/* <CRow>
-                                        <CCol className="d-flex justify-content-center">
-                                            <CBadge className="badgeazul">Expandir Todos</CBadge>
-                                        </CCol>
-                                    </CRow> */}
                                     <CRow>
                                         <CCol className="d-flex justify-content-center align-items-center gap-2">
-                                            <CBadge className="badgeazul">Expandir Todos</CBadge>
+                                            <CBadge className={`badgeazul ${turvo}`}>Expandir Todos</CBadge>
                                             <div
                                                 onClick={() => mudaCollapse(7)}
                                                 style={{ cursor: 'pointer', fontWeight: 'bold' }}
-                                                className="circle_gray text-assefrak"
+                                                className={`circle_gray text-assefrak ${turvo}`}
+                                                disabled={turvo === 'texto-turvo'}
                                             >
                                                 {listacollapse?.[6]?.exibe
                                                     ? <FontAwesomeIcon size="sm" icon={faArrowUp} />
@@ -1675,7 +1643,7 @@ const FichaEntrevista = (props) => {
                                             : (<>
                                             <CCol className="mt-2 mb-3" md={12} xs={12}><div style={{width:'200px'}}><CBadge className="badgeazul">AVALIAÇÃO:</CBadge></div></CCol>
                                             <div>
-                                                <CButton size="sm" color="primary" style={{background:'#6895C1'}} className="mt-2 mb-3" onClick={(e)=>AbreModal()}>
+                                                <CButton disabled={turvo === 'texto-turvo'} size="sm" color="primary" style={{background:'#6895C1'}} className="mt-2 mb-3" onClick={(e)=>AbreModal()}>
                                                     Nova Avaliação&nbsp;<FontAwesomeIcon size="lg" icon={faCirclePlus} />
                                                     </CButton>
                                             </div>

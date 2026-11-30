@@ -31,10 +31,11 @@ const Campo = ({ label, value, setter, turvo }) => (
         value={value}
         className={turvo}
         onChange={(e) => setter(e.target.value)}
+        autoComplete={turvo === 'texto-turvo' ? 'off' : undefined}
     />
 );
 
-const CampoEmail = ({ id, texto, setListaemail, lista }) => {
+const CampoEmail = ({ id, texto, setListaemail, lista, turvo }) => {
     console.log(id)
     console.log(texto)
     const Muda = (valor) => {
@@ -52,11 +53,12 @@ const CampoEmail = ({ id, texto, setListaemail, lista }) => {
             label="Email"
             value={texto}
             onChange={(e) => Muda(e.target.value)}
+            autoComplete={turvo === 'texto-turvo' ? 'off' : undefined}
         />
     );
 };
 
-const CampoPassword = ({ id, texto, tipo, exibe, setListaemail, lista }) => {
+const CampoPassword = ({ id, texto, tipo, exibe, setListaemail, lista, turvo }) => {
    console.log('ID:', id, 'TIPO:', tipo);
    const Muda = (valor) => {
         setListaemail(prevItems =>
@@ -92,6 +94,7 @@ const CampoPassword = ({ id, texto, tipo, exibe, setListaemail, lista }) => {
                     type={tipo}
                     value={texto}
                     onChange={(e) => Muda(e.target.value)}
+                    autoComplete={turvo === 'texto-turvo' ? 'off' : undefined}
                 />
                 <CInputGroupText id="basic-addon2">
                     <FontAwesomeIcon style={{cursor:'pointer'}} icon={tipo === 'text' ? faEye : faEyeSlash} onClick={(e)=>ExibeSenha(e,setListaemail,id)}/>
@@ -475,6 +478,7 @@ const getLastIndexEmail = (listaemail) => {
 
 
 
+
 const ImageHeader = () =>{
      return(
         <div style={{position:'relative',top:'4px'}}>
@@ -630,6 +634,7 @@ const ImageHeader = () =>{
                                                             size="sm"
                                                             color='primary'
                                                             onClick={(e) => NovoEmail(e)}
+                                                            disabled={turvo === 'texto-turvo'}
                                                         >
                                                             Adicionar Email&nbsp;
                                                             <FontAwesomeIcon
