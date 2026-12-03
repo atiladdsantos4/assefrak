@@ -115,7 +115,7 @@ const ListaColaboradores = (props) => {
             } else {
                return(
                 <CTableRow color={classe}>
-                    <CTableDataCell className='sticky-col'>#</CTableDataCell>
+                    <CTableDataCell className='sticky-col'>#{'-'+item.col_id_col}</CTableDataCell>
                     <CTableDataCell className='sticky-col'>{item.col_name}</CTableDataCell>
                     <CTableDataCell>{item.col_titulo}</CTableDataCell>
                     {/* <CTableDataCell style={{textAlign:'center'}}>{item.col_palestrante}</CTableDataCell> */}

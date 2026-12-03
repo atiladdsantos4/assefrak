@@ -65,6 +65,8 @@ use App\Http\Controllers\Api\VFichaController;
 use App\Http\Controllers\Api\VTratamentoController;
 use App\Http\Controllers\Api\InfoPayController;
 use App\Http\Controllers\Api\MuralController;
+use App\Http\Controllers\Api\EnderecoController;
+
 
 
 /*
@@ -124,7 +126,8 @@ Route::apiResource('tipofuncionalidade', TipoFuncionalidadeController::class)->m
 Route::apiResource('funcionalidade', FuncionalidadeController::class)->middleware('auth:sanctum');
 Route::apiResource('menu',MenuController::class)->middleware('auth:sanctum');
 Route::apiResource('informacao-tecnica',InformacaoTecnicaController::class)->middleware('auth:sanctum');
-Route::apiResource('infassefrak', InfAssefrakController::class);
+Route::apiResource('infassefrak', InfAssefrakController::class)->middleware('auth:sanctum');
+Route::apiResource('endereco', EnderecoController::class)->middleware('auth:sanctum');
 
 
 

@@ -48,6 +48,12 @@ class Colaborador extends Model
       return $this->hasOne(Ocupacao::class, 'ocu_id_ocu', 'col_ocupacao');
       //->makeHidden(['dataini', 'datafim']);
     }
+
+    public function endereco(){ //--> especilidade
+      return $this->hasOne(Endereco::class, 'end_id_col', 'col_id_col')
+      ->select('end_id_end','end_id_col','end_rua','end_bairro','end_cep','end_cid','end_est');
+      //->makeHidden(['dataini', 'datafim']);
+    }
     /*
     protected function getPacPlanosaudeAttribute(){ //--> especilidade
        if( isset($this->pac_id_pla) ){
