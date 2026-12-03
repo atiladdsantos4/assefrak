@@ -2,9 +2,9 @@ import { React, useEffect, useState, useRef, useMemo,memo  } from 'react';
 import { CCard, CCardBody,CCardHeader,CCol,CButton,
   CForm, CFormCheck,CFormFeedback,CFormInput,CSpinner,CFormLabel,CInputGroup,
   CToaster,CToast,CToastBody,CToastClose,CInputGroupText,CFormSelect, CPlaceholder,
-  CRow,CBadge } from '@coreui/react'
+  CRow,CBadge,CCollapse } from '@coreui/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {  faPerson,faSave,faMagnifyingGlassPlus,faMagnifyingGlassMinus,faCircleXmark,faList  } from '@fortawesome/free-solid-svg-icons';
+import {  faPerson, faSave, faMagnifyingGlassPlus, faMagnifyingGlassMinus, faCircleXmark, faList, faArrowCircleDown, faArrowCircleUp  } from '@fortawesome/free-solid-svg-icons';
 import { IMaskInput,IMaskMixin } from 'react-imask';
 import DatePicker, { registerLocale } from "react-datepicker";
 import ptBR from "date-fns/locale/pt-BR";
@@ -22,8 +22,10 @@ const Colaborador = (props) => {
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
   const token  = import.meta.env.VITE_APP_TOKEN
   const [validated, setValidated] = useState(false)
+  const [visible, setVisible] = useState(false)
   const [loadpage, setLoadpage] = useState(false)
   const [loadcidade, setLoadcidade] = useState(false)
+  const [loadcidadeent, setLoadcidadeent] = useState(false)
   const [loadsave, setLoadsave] = useState(false)
   const [loadsaveimage, setLoadsaveimage] = useState(false)
   const [idcolaborador, setIdcolaborador] = useState(null)
@@ -42,11 +44,20 @@ const Colaborador = (props) => {
   const [palestrante, setPalestrante] = useState(false)
   const [listaestado, setListaestado] = useState([])
   const [listacidade, setListacidade] = useState([])
+  const [listacidadeent, setListacidadeent] = useState([])
   const [listaocupacao, setListaocupacao] = useState([])
   const [estado, setEstado] = useState(21)
   const [cidade, setCidade] = useState(null)
   const [nascimento, setNascimento] = useState(null)
   const [cadastro, setCadastro] = useState('')
+  //endereco
+  const [salvarEndereco, setSalvarEndereco] = useState(false);
+  const [endid, setEndid] = useState(null)
+  const [rua, setRua] = useState(null)
+  const [bairro, setBairro] = useState(null)
+  const [cep, setCep] = useState(null)
+  const [estadoend, setEstadoend] = useState(21)
+  const [cidadeend, setCidadeend] = useState(null)
   const [startDate, setStartDate] = useState(new Date());
   const [saved,setSaved] = useState(false)
   const [toast, addToast] = useState()//toast
@@ -61,6 +72,13 @@ const Colaborador = (props) => {
   const [memocidades,setMemocidades] = useState(false)
   //col_id_aco,col_name,col_cpf,col_email,col_tipo_telefone,col_telefone,col_ativo,col_created_at,col_updated_at,col_deleted_at
 
+  const config = {
+    headers: {
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + token,
+    },
+  };
+
   useEffect(()=>{
     let data = formatDate(new Date());
     console.log('parametro:'+props.estadovalor)
@@ -71,34 +89,10 @@ const Colaborador = (props) => {
            try {
                 setLoadpage(true)
                 const requests = [
-                    axios.get(`${endpoint}/estado?listagem=S`,{
-                            headers: {
-                                Accept: 'application/json',
-                                'Content-Type': 'multipart/form-data',
-                                Authorization: 'Bearer ' + token, //--> Dentro do Env <--//
-                            },
-                    }),
-                    axios.get(`${endpoint}/colaborador/${param}`, {
-                        headers: {
-                        Accept: 'application/json',
-                        'Content-Type': 'multipart/form-data',
-                        Authorization: 'Bearer ' + token,//dentro do env//
-                        },
-                    }),
-                    axios.get(`${endpoint}/cidade?listagem=S&estado=${paramestado}`,{
-                            headers: {
-                                Accept: 'application/json',
-                                'Content-Type': 'multipart/form-data',
-                                Authorization: 'Bearer ' + token, //--> Dentro do Env <--//
-                            },
-                    }),
-                    axios.get(`${endpoint}/ocupacao?listagem=S`,{
-                            headers: {
-                                Accept: 'application/json',
-                                'Content-Type': 'multipart/form-data',
-                                Authorization: 'Bearer ' + token, //--> Dentro do Env <--//
-                            },
-                    })
+                    axios.get(`${endpoint}/estado?listagem=S`,config),
+                    axios.get(`${endpoint}/colaborador/${param}`,config),
+                    axios.get(`${endpoint}/cidade?listagem=S&estado=${paramestado}`,config),
+                    axios.get(`${endpoint}/ocupacao?listagem=S`,config)
                 ]
 
             const responses = await Promise.all(requests);
@@ -112,6 +106,7 @@ const Colaborador = (props) => {
             let array_city = result_cidade.data.data
             array_city.unshift({cid_id_cid:'',cid_descricao:'Selecione a Cidade'})
             setListacidade(array_city)
+            setListacidadeent(array_city)
             let array_ocu = result_ocupacao.data.data
             array_ocu.unshift({ocu_id_ocu:'',ocu_descricao:'Selecione a Ocupacao'})
             setListaocupacao(array_ocu)
@@ -131,17 +126,28 @@ const Colaborador = (props) => {
             setTitulo(result_colaborador.data.data.col_titulo)
             setCadastro(result_colaborador.data.data.col_created_at)
             setAtivo(ativock)
-            let ativopal = result_colaborador.data.data.col_palestrante === "1" ? true : false
-            setPalestrante(ativopal)
             setFaixa(result_colaborador.data.data.col_faixa)
             setOcupacao(result_colaborador.data.data.col_ocupacao)
             setEstado(result_colaborador.data.data.col_estado)
             setCidade(result_colaborador.data.data.col_cidade)
             let nasc = new Date(result_colaborador.data.data.col_nascimento_form)
             mudaData(nasc)
+            let ativopal = result_colaborador.data.data.col_palestrante === 'S' ? true : false
+            console.log('ativopal:'+ativopal)
+            setPalestrante(ativopal)
             if( result_colaborador.data.data.col_imagem != null ){
                 let string = JSON.parse(result_colaborador.data.data.col_imagem)
                 setFolder(string["meta"][0].imagem)
+            }
+            //addresses//
+            if(result_colaborador.data.data.col_endereco != null){
+                setEndid(result_colaborador.data.data.col_endereco.end_id_end)
+                setRua(result_colaborador.data.data.col_endereco.end_rua);
+                setBairro(result_colaborador.data.data.col_endereco.end_bairro);
+                setCep(result_colaborador.data.data.col_endereco.end_cep);
+                setCidadeend(result_colaborador.data.data.col_endereco.end_cid);
+                setEstadoend(result_colaborador.data.data.col_endereco.end_est);
+                setVisible(true);
             }
             setLoadpage(false)
             }
@@ -198,6 +204,7 @@ const Colaborador = (props) => {
                 let array_city = result_cidade.data.data
                 array_city.unshift({cid_id_cid:'',cid_descricao:'Selecione a Cidade'})
                 setListacidade(array_city)
+                setListacidadeent(array_city)
                 setLoadpage(false)
             }
             catch (error) {
@@ -349,12 +356,20 @@ const Colaborador = (props) => {
         );
   }
 
-  useEffect(()=>{
-      let dados = listaocupacao.find((item)=>item.ocu_id_ocu == ocupacao)
-      setPalestrante(
-        dados?.ocu_descricao == 'Palestrante' ||  palestrante == 'S'
-      )
-  },[ocupacao])
+//   useEffect(()=>{
+//       let dados = listaocupacao.find((item)=>item.ocu_id_ocu == ocupacao)
+//       setPalestrante(
+//         dados?.ocu_descricao == 'Palestrante' ||  palestrante == 'S'
+//       )
+//   },[ocupacao])
+
+   useEffect(()=>{
+        let dados = listaocupacao.find((item)=>item.ocu_id_ocu == ocupacao)
+
+        if (dados?.ocu_descricao === 'Palestrante') {
+            setPalestrante(true)
+        }
+   },[ocupacao, listaocupacao])
 
   const FixoInput = (props) => {
       const [value, setValue] = useState(props.telefone)
@@ -422,6 +437,14 @@ const Colaborador = (props) => {
            formData.append('has_image', true)
            formData.append('file', imagefolder)
         }
+        if (salvarEndereco) {
+            formData.append('has_end', true);
+            formData.append('end_rua', rua);
+            formData.append('end_bairro', bairro);
+            formData.append('end_cep', cep);
+            formData.append('end_cid', cidadeend);
+            formData.append('end_est', estadoend);
+        }
         axios
         .post(`${endpoint}/colaborador`, formData, {
             headers: {
@@ -464,6 +487,16 @@ const Colaborador = (props) => {
            formData.append('col_imagem', pal_dados_inf)
            formData.append('has_image', true)
            formData.append('file', imagefolder)
+        }
+        if (salvarEndereco) {
+            formData.append('has_end', true);
+            formData.append('end_id_col',idcolaborador );
+            formData.append('end_id_end', endid ?? '');
+            formData.append('end_rua', rua);
+            formData.append('end_bairro', bairro);
+            formData.append('end_cep', cep);
+            formData.append('end_cid', cidadeend);
+            formData.append('end_est', estadoend);
         }
         formData.append('_method', 'put')
         axios
@@ -517,6 +550,26 @@ const Colaborador = (props) => {
     )
  }
 
+ const CompCidadesEnd = () =>{
+    return(
+        listacidadeent.map((item,index)=>{
+        return(
+            <option key={index} value={item.cid_id_cid}>{item.cid_descricao}</option>
+            )
+        })
+    )
+ }
+
+ const CompEstadosEnd = () =>{
+    return(
+        listaestado.map((item,index)=>{
+        return(
+            <option key={index} value={item.est_id_est}>{item.est_sigla +' - '+item.est_nome}</option>
+            )
+        })
+    )
+ }
+
  //const memoCidades = useMemo(() => <CompCidades active={memocidades} />, [memocidades]);
 
 // const CompCidades = memo(function cidade({memocidades}) {
@@ -556,6 +609,25 @@ const Colaborador = (props) => {
        .then((result) => {
            setLoadcidade(false)
            setListacidade(result.data.data)
+       });
+
+  }
+
+  const mudaEstadoEnt = (valor) =>{
+       setEstadoend(valor)
+       setLoadcidadeent(true)
+       let uf_filtro = listaestado.filter((item)=>item.est_id_est == valor)
+       console.log(uf_filtro)
+       axios.get(`${endpoint}/cidade?listagem=S&estado=${uf_filtro[0].est_codigo}`,{
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'multipart/form-data',
+                Authorization: 'Bearer ' + token, //--> Dentro do Env <--//
+            },
+       })
+       .then((result) => {
+           setLoadcidadeent(false)
+           setListacidadeent(result.data.data)
        });
 
   }
@@ -871,18 +943,6 @@ const Colaborador = (props) => {
                                     onChange={(date) => mudaData(date)}
                                     />
                                     </>
-                                //    <DatePicker dateFormat="dd/MM/yyyy" showIcon selected={startDate} onChange={(date) => setStartDate(date)} />
-                                // <CFormInput
-                                //     id="idNascimento"
-                                //     label="Nascimento"
-                                //     placeholder="Digite a Data de Nascimento"
-                                //     aria-label="Example text with button addon"
-                                //     aria-describedby="button-addon1"
-                                //     defaultValue={email}
-                                //     feedbackInvalid="A Digite a Data de Nascimento precisa ser preenchido"
-                                //     required
-                                //     onChange={(e)=>setEmail(e.target.value)}
-                                // />
                                 )}
                             </CCol>
                             <CCol xs={2}>
@@ -942,6 +1002,91 @@ const Colaborador = (props) => {
                                     readOnly
                                     required
                                 />)}
+                            </CCol>
+                            <CCol xs={12}>
+                                <CButton color="info" size="sm" type="button" onClick={()=>setVisible(!visible)}>
+                                    Adicionar Endereço&nbsp;
+                                    <FontAwesomeIcon size="lg" icon={visible ? faArrowCircleUp : faArrowCircleDown }/>
+                                </CButton>
+                                <CCollapse visible={visible} className='mt-3'>
+                                    <CRow>
+                                       <CCol md={8}>
+                                            <CFormInput
+                                                id="idRua"
+                                                label="Rua"
+                                                placeholder="Digite a Rua"
+                                                aria-label="Example text with button addon"
+                                                aria-describedby="button-addon1"
+                                                defaultValue={rua}
+                                                feedbackInvalid="O Título precisa ser preenchido"
+                                                onChange={(e)=>setRua(e.target.value)}
+                                                required={salvarEndereco}
+                                            />
+                                       </CCol>
+                                       <CCol md={4}>
+                                            <CFormInput
+                                                id="idBairro"
+                                                label="Bairro"
+                                                placeholder="Digite a Rua"
+                                                aria-label="Example text with button addon"
+                                                aria-describedby="button-addon1"
+                                                defaultValue={bairro}
+                                                feedbackInvalid="O Título precisa ser preenchido"
+                                                onChange={(e)=>setBairro(e.target.value)}
+                                                required={salvarEndereco}
+                                            />
+                                       </CCol>
+                                       <CCol md={4} className='mt-2'>
+                                            <CFormInput
+                                                id="idCep"
+                                                label="Cep"
+                                                placeholder="Digite a Rua"
+                                                aria-label="Example text with button addon"
+                                                aria-describedby="button-addon1"
+                                                defaultValue={cep}
+                                                feedbackInvalid="O Título precisa ser preenchido"
+                                                onChange={(e)=>setCep(e.target.value)}
+                                                required={salvarEndereco}
+                                            />
+                                       </CCol>
+                                        <CCol md={4} className='mt-2'>
+                                            <CFormSelect
+                                                id="idEstadoend"
+                                                label="Estado"
+                                                value={estadoend}
+                                                feedbackInvalid="O Estado deve ser informado"
+                                                onChange={(e)=>mudaEstadoEnt(e.target.value)}
+                                                required={salvarEndereco}
+                                            >
+                                            <CompEstadosEnd/>
+                                            </CFormSelect>
+                                        </CCol>
+                                        <CCol md={4} className='mt-2'>
+                                           { loadpage || loadcidadeent
+                                            ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
+                                            : (
+                                          <CFormSelect
+                                                id="idCidadeend"
+                                                label="Cidade"
+                                                value={cidadeend}
+                                                feedbackInvalid="A Cidade deve ser informado"
+                                                onChange={(e)=>setCidadeend(e.target.value)}
+                                                required={salvarEndereco}
+                                            >
+                                            <CompCidadesEnd />
+                                          </CFormSelect>)}
+                                       </CCol>
+                                    </CRow>
+                                    <CRow>
+                                       <CCol md={6}>
+                                           <CFormCheck
+                                                label="Salvar endereço junto com o colaborador"
+                                                checked={salvarEndereco}
+                                                onChange={(e) => setSalvarEndereco(e.target.checked)}
+                                            />
+                                       </CCol>
+                                    </CRow>
+                                </CCollapse>
                             </CCol>
                             <CCol xs={12}>
                                 <CButton color="primary" type="submit">

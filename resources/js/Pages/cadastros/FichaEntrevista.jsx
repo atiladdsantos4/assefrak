@@ -275,12 +275,13 @@ const FichaEntrevista = (props) => {
                 let result_ficha = responses[12]
                 setIdficha(result_ficha.data.data.fie_id_fie)
                 setAcolhido(result_ficha.data.data.fie_id_aco)
+                //let lista_col = result_ficha.data.data.filter((item)=>item.col_desc_ocupacao === 'Entrevistador')
                 setColaborador(result_ficha.data.data.fie_id_col)
                 setCadastro(result_ficha.data.data.fie_created_at)
                 setIdade(result_ficha.data.data.fie_acolhido.aco_idade)
                 setMotivo(result_ficha.data.data.fie_motivo)
 
-                let array_col = result_colaborador.data.data
+                let array_col = result_colaborador.data.data.filter((item)=>item.col_desc_ocupacao === 'Entrevistador')
                 array_col.unshift({col_id_col:'',col_name:'Selecione o Colaborador'})
                 setListacolaborador(array_col)
                 let array_aco = result_acolhido.data.data
@@ -433,8 +434,8 @@ const FichaEntrevista = (props) => {
                 setListaorientacaocasa(result_oricasa.data.data)
                 setListaorientacaoexterna(result_oriexterna.data.data)
 
-                let array_col = result_colaborador.data.data
-                array_col.unshift({col_id_col:'',col_name:'Selecione o Colaborador'})
+                let array_col = result_colaborador.data.data.filter((item)=>item.col_desc_ocupacao === 'Entrevistador')
+                array_col.unshift({col_id_col:'',col_name:'Selecione o Entrevistador'})
                 setListacolaborador(array_col)
                 let array_aco = result_acolhido.data.data
                 array_aco.unshift({aco_id_aco:'',aco_name:'Selecione a Acolhido'})

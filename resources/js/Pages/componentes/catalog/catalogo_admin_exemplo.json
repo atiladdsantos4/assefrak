@@ -1140,6 +1140,28 @@
           }
         }
       ]
+    },
+    {
+      "id": "SitePrincipal",
+      "name": "SitePrincipal",
+      "context": [],
+      "functionalities": [
+        {
+          "id": "secao_mural",
+          "name": "Mural de Informações",
+          "description": "Acessar a funcionalidade Mural",
+          "tags": [
+            "mural"
+          ],
+          "screenComponents": [
+            "Mural",
+            "ListaMural"
+          ],
+          "onClick": {
+            "functionality": "ListaMural"
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,8 @@
+#navmenu a,
+#navmenu a:focus {
+    padding: 10px 9px;
+}
+
 #idnavmenu{
     nav li.dropdown {
       position: relative;
@@ -1897,3 +1902,37 @@ Criar folder de apresentação de centro espirita Aseefrak, segue logo, devera d
 }
 
 
+
+/* MAIN NAVIGATION */
+#navmenu {
+    position: relative;
+    z-index: 999;
+}
+
+#navmenu > ul > li {
+    position: relative;
+}
+
+/* FIRST LEVEL DROPDOWN */
+#navmenu ul .ul_cab {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 9999;
+    display: none;
+}
+
+/* SHOW DROPDOWN */
+#navmenu ul li.dropdown:hover > .ul_cab {
+    display: block;
+}
+
+/* NESTED DROPDOWNS */
+#navmenu ul .ul_cab li {
+    position: relative;
+}
+
+#navmenu ul .ul_cab li > .ul_cab {
+    top: 0;
+    left: 100%;
+}

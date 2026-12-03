@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Colaborador;
+use App\Models\Endereco;
 use App\Http\Resources\ColaboradorResource;
 use Illuminate\Support\Facades\Storage;
 use App\Jobs\TestSchedule;
@@ -84,9 +85,16 @@ class ColaboradorController extends Controller
             }
         }
 
-        $colaborador = Colaborador::create($input);
+       $colaborador = Colaborador::create($input);
 
-        if( isset($input["has_image"]) ){
+       $tem_endereco = $request->boolean('has_end');
+
+       if($tem_endereco){
+            $input['end_id_col'] = $colaborador->col_id_col;
+            Endereco::create($input);
+       }
+
+       if( isset($input["has_image"]) ){
 
             $file = $request->file('file');
             $fileName  = $file->getClientOriginalName();
@@ -171,6 +179,18 @@ class ColaboradorController extends Controller
        }
 
        $aco = new ColaboradorResource($colaborador);
+
+       $tem_endereco = $request->boolean('has_end');
+       if($tem_endereco){
+           if (($input['end_id_end'] ?? null) != '') {
+             $end = Endereco::find($input["end_id_end"]);
+             $end->update($input);
+           } else {
+             unset($input['end_id_end']);
+             Endereco::create($input);
+           }
+       }
+
        $arr_result = [
             "status" => true,
             "mensagem" => "cliente Atualizado com Sucesso!!!",
