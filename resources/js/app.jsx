@@ -1,5 +1,6 @@
 import { createInertiaApp, router } from '@inertiajs/react'
 import { createRoot } from 'react-dom/client'
+import './echo'
 
 // Initialize database mode for this browser tab
 const params = new URLSearchParams(window.location.search)

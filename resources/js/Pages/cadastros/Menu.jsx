@@ -176,11 +176,10 @@ const Menu = (props) => {
         .then((result) => {
           setLoadsave(false);
           addToast(CompToast('Dados Gravados com sucesso !!!', 'success'));
-          atualizamenu(false)
-
           setTimeout(() => {
             document.getElementById('idtoast').classList.remove('show');
             document.getElementById('idtoast').remove();
+            atualizamenu(false)
             tela('ListaMenu');
           }, 2000);
         });
@@ -195,11 +194,11 @@ const Menu = (props) => {
         .then((result) => {
           setLoadsave(false);
           addToast(CompToast('Dados Atualizados com sucesso !!!', 'success'));
-          atualizamenu(false)
 
           setTimeout(() => {
             document.getElementById('idtoast').classList.remove('show');
             document.getElementById('idtoast').remove();
+            atualizamenu(false)
             tela('ListaMenu');
           }, 2000);
         });

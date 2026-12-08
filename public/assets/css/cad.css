@@ -1,3 +1,13 @@
+/*
+ modal categoria
+*/
+.modal_head_categoria{
+   background: linear-gradient(110deg, rgb(20, 45, 168) 0%, rgb(8, 125, 235) 48%, rgb(0, 184, 240) 100%);
+   border-bottom: 4px solid rgb(0, 184, 240);
+   color: white;
+   padding: 18px 24px;
+}
+
 #navmenu a,
 #navmenu a:focus {
     padding: 10px 9px;
@@ -40,6 +50,7 @@
 .fundo_header {
     .cabecalho{
        text-shadow: -1px 0 #1c059f, 0 1px #1c059f, 1px 0 #1c059f, 0 -1px #1c059f;
+       font-size: 13px;
     }
     .ul_cab{
        border-top: 3px solid #269fe1 !important;

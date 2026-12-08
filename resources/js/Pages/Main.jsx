@@ -1,11 +1,14 @@
-import { React,useEffect, useState, useRef,memo } from 'react';
+import { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import Footer from './componentes/Footer';
 import Header from './componentes/Header';
 import SectionHero from './sections/SectionHero';
 import SectionAbout from './sections/SectionAbout';
 import SectionServices from './sections/SectionServices';
 import SectionWhyUs from './sections/SectionWhyUs';
-import SectionPortifolio from './sections/SectionPortifolio';
+//import SectionPortifolio from './sections/SectionPortifolio';
+const SectionPortifolio = lazy(() =>
+    import('./sections/SectionPortifolio')
+);
 import SectionTestimonials from './sections/SectionTestimonials';
 import SectionTeam from './sections/SectionTeam';
 import SectionPricing from './sections/SectionPricing';
@@ -46,16 +49,19 @@ const Main = ({ appName }) => {
   const [estpalestra,setEstpalestra] = useState(true)
   const [estcurso,setEstcurso] = useState(true)
   const [estlivro,setEstlivro] = useState(true)
+  const [estportifolio,setEstportifolio] = useState(true)
   const [dadoscurso,setDadoscurso]  = useState(null)
   const [dadospublico,setDadospublico]  = useState(null)
   const targetRef = useRef(null);
   const targetPalRef = useRef(null);
   const targetCurRef = useRef(null);
   const targetLivRef = useRef(null);
+  const targetPortRef = useRef(null);
   const [hasReached, setHasReached] = useState(false);
   const [hasPalReached, setHasPalReached] = useState(false);
   const [hasCurReached, setHasCurReached] = useState(false);
   const [hasLivReached, setHasLivReached] = useState(false);
+  const [hasPortReached, setHasPortReached] = useState(false);
   //modal livro
   const [livro,setLivro] = useState('')
   const [autor,setAutor] = useState('')
@@ -77,7 +83,8 @@ useEffect(() => {
         { ref: targetRef, set: setEstevento, reached: setHasReached, name: 'evento' },
         { ref: targetPalRef, set: setEstpalestra, reached: setHasPalReached, name: 'palestra' },
         { ref: targetCurRef, set: setEstcurso, reached: setHasCurReached, name: 'curso' },
-        { ref: targetLivRef, set: setEstlivro, reached: setHasLivReached, name: 'livro' }
+        { ref: targetLivRef, set: setEstlivro, reached: setHasLivReached, name: 'livro' },
+        { ref: targetPortRef,set: setEstportifolio, reached: setHasPortReached, name: 'portfolio' }
     ];
 
     const observer = new IntersectionObserver(
@@ -88,7 +95,13 @@ useEffect(() => {
 
                     if (target) {
                         target.reached(true);
-                        target.set(false);
+
+                        if (target.set) {
+                            target.set(false);
+                        }
+
+                        observer.unobserve(entry.target);
+
                         console.log('carreguei:', target.name);
                     }
                 }
@@ -149,7 +162,14 @@ useEffect(() => {
                 {/* <!-- Portfolio Section --> */}
                 <div ref={targetRef} style={{ background: hasReached ? 'white' : 'lightcoral', height: '1px' }}></div>
                 <SectionEventos estado={estevento}/>
-                <SectionPortifolio/>
+                <div ref={targetPortRef} style={{ background: hasPortReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div id="portfolio">
+                    {hasPortReached && (
+                        <Suspense fallback={<div className="text-center py-5">Loading portfolio...</div>}>
+                            <SectionPortifolio muda={setEstportifolio} estado={estportifolio}/>
+                        </Suspense>
+                    )}
+                </div>
                 {/* <!-- /Portfolio Section --> */}
                 {/* <!-- Testimonials Section --> */}
                 <div ref={targetCurRef} style={{ background: hasCurReached ? 'white' : 'lightcoral', height: '1px' }}></div>

@@ -173,11 +173,6 @@ class MuralController extends Controller
         }
 
 
-
-
-
-
-
         $files = $request->file('file');
         if($files != null){
 
