@@ -1,50 +1,253 @@
-import { React,useEffect } from 'react';
-// import { NavbarComp } from '../layouts/NavbarComp';
-// import { SidebarComp } from '../layouts/SidebarComp';
+import { React, useEffect, useState, useCallback, useMemo  } from 'react';
+import axios from 'axios';
+import echo from '../../echo';
 
+//outside declare to avoid recalculation of componete
+
+const CompFilters = ({ listafiltros, isoFiltro, handleFilterKeyChange }) => {
+    return (
+        <div className="filter-header" data-aos="fade-up" data-aos-delay="100">
+            <ul className="portfolio-filters isotope-filters">
+                <li
+                    data-filter="*"
+                    className={isoFiltro === '*' ? 'filter-active' : ''}
+                    onClick={() => handleFilterKeyChange('*')}
+                >
+                    Tudo
+                </li>
+
+                {listafiltros.map((item, index) => {
+                    const filtro = `.${item.filtro}`;
+
+                    return (
+                        <li
+                            key={index}
+                            data-filter={filtro}
+                            className={isoFiltro === filtro ? 'filter-active' : ''}
+                            onClick={() => handleFilterKeyChange(filtro)}
+                        >
+                            {item.descricao}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+};
 
 
 // The Main component receives props passed from the Laravel controller
-const SectionPortifolio = ({ appName }) => {
+const SectionPortifolio = ( props ) => {
+  const { estado,muda } = props
   const theme_dark = import.meta.env.VITE_APP_THEME_DARK
   const theme_light = import.meta.env.VITE_APP_THEME_LIGHT
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
+  const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
+  const token  = import.meta.env.VITE_APP_TOKEN
+  const [loading, setLoading] = useState(false);
+  const [listaportifolio,setListaPortifolio] = useState([])
+  const [listafiltros, setListaFiltros] = useState([]);
+  const [iso, setIso] = useState('*');
+  const [isoFiltro, setIsoFiltro] = useState('*');
+
+ const config = useMemo(() => ({
+    headers: {
+        Accept: 'application/json',
+        'Content-Type': 'multipart/form-data',
+        Authorization: 'Bearer ' + token,
+    },
+ }), [token]);
+//   useEffect(() => {
+//      if(estado == false){
+//         setLoading(true);
+//         axios
+//             .get(`${endpoint}/portifolio?listagem=S`,config)
+//             .then((result) => {
+//             console.log(result)
+//             const portifolio = result.data.data;
+//             const lista = result.data.data.flatMap(portifolio =>
+//             portifolio.por_lista.meta
+//                     .filter(item => item.exibe === true)
+//                     .map(item => ({
+//                         ...item,
+//                         por_id_por: portifolio.por_id_por,
+//                         por_id_cap: portifolio.por_id_cap,
+//                         filtro: `filter-${item.categoria}`,
+//                         descricao: item.categoria.charAt(0).toUpperCase() + item.categoria.slice(1)
+//                     }))
+//                 );
+
+//                 setListaPortifolio(lista);
+//                 console.log(lista)
+//                 //filtros//
+//                 const filtros = [...new Map(
+//                         lista.map(item => [item.filtro, {
+//                             filtro: item.filtro,
+//                             descricao: item.descricao
+//                         }])
+//                     ).values()];
+//                 setListaFiltros(filtros)
+//                 console.log(filtros);
+//                 setTimeout(() => {
+
+//                     const container = document.querySelector('.isotope-container');
+
+//                     if (!container) return;
+
+//                     let gal = Isotope.data(container);
+
+//                     if (gal) {
+//                         gal.reloadItems();
+//                         gal.arrange();
+//                     } else {
+//                         gal = new Isotope(container, {
+//                             itemSelector: '.isotope-item',
+//                             layoutMode: 'masonry',
+//                             sortBy: 'original-order'
+//                         });
+//                     }
+
+//                     setIso(gal);
+
+//                 }, 200);
+//             })
+//             .finally(() => {
+//                 setLoading(false);
+//             });
+//      }
+//   },[estado])
+
+//   const CompFilters = ({ listafiltros, handleFilterKeyChange, iso }) => {
+//     return (
+//         <div className="filter-header" data-aos="fade-up" data-aos-delay="100">
+//             <ul className="portfolio-filters isotope-filters">
+
+//                 <li
+//                     data-filter="*"
+//                     className={iso === '*' ? 'filter-active' : ''}
+//                     onClick={() => handleFilterKeyChange('*')}
+//                 >
+//                     Tudo
+//                 </li>
+
+//                 {listafiltros.map((item, index) => {
+//                     const filtro = `.${item.filtro}`;
+
+//                     return (
+//                         <li
+//                             key={index}
+//                             data-filter={filtro}
+//                             className={iso === filtro ? 'filter-active' : ''}
+//                             onClick={() => handleFilterKeyChange(filtro)}
+//                         >
+//                             {item.descricao}
+//                         </li>
+//                     );
+//                 })}
+
+//             </ul>
+//         </div>
+//     );
+//   };
+
+  const handleFilterKeyChange = (filtro) => {
+    if (!iso || typeof iso.arrange !== 'function') return;
+
+    iso.arrange({
+        filter: filtro
+    });
+
+    setIsoFiltro(filtro);
+};
+
+  const carregaPortifolio = useCallback(() => {
+        setLoading(true);
+        console.log('Starting Axios request');
+        return axios
+            .get(`${endpoint}/portifolio?listagem=S`, config)
+            .then((result) => {
+                const lista = result.data.data.flatMap(portifolio =>
+                    portifolio.por_lista.meta
+                        .filter(item => item.exibe === true)
+                        .map(item => ({
+                            ...item,
+                            por_id_por: portifolio.por_id_por,
+                            por_id_cap: portifolio.por_id_cap,
+                            filtro: `filter-${item.categoria}`,
+                            descricao: item.categoria.charAt(0).toUpperCase() + item.categoria.slice(1)
+                        }))
+                );
+
+                setListaPortifolio(lista);
+
+                const filtros = [...new Map(
+                    lista.map(item => [item.filtro, {
+                        filtro: item.filtro,
+                        descricao: item.descricao
+                    }])
+                ).values()];
+
+                setListaFiltros(filtros);
+
+            })
+            .finally(() => {
+                console.log('Axios finished');
+                setLoading(false);
+                muda(true)
+            });
+
+  }, [endpoint, config]);
+
   useEffect(() => {
-   /**
-   * Init isotope layout and filters
-   */
-        document.querySelectorAll('.isotope-layout').forEach(function(isotopeItem) {
-            let layout = isotopeItem.getAttribute('data-layout') ?? 'masonry';
-            let filter = isotopeItem.getAttribute('data-default-filter') ?? '*';
-            let sort = isotopeItem.getAttribute('data-sort') ?? 'original-order';
+    const container = document.querySelector('.isotope-container');
 
-            let initIsotope;
-            imagesLoaded(isotopeItem.querySelector('.isotope-container'), function() {
-            initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
-                itemSelector: '.isotope-item',
-                layoutMode: layout,
-                filter: filter,
-                sortBy: sort
-            });
-            });
+    if (!container || listaportifolio.length === 0) return;
 
-            isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
-            filters.addEventListener('click', function() {
-                isotopeItem.querySelector('.isotope-filters .filter-active').classList.remove('filter-active');
-                this.classList.add('filter-active');
-                initIsotope.arrange({
-                filter: this.getAttribute('data-filter')
-                });
-                if (typeof aosInit === 'function') {
-                aosInit();
-                }
-            }, false);
-            });
+    let gal = Isotope.data(container);
 
+    if (gal) {
+        gal.reloadItems();
+        gal.arrange();
+    } else {
+        gal = new Isotope(container, {
+            itemSelector: '.isotope-item',
+            layoutMode: 'masonry',
+            sortBy: 'original-order'
         });
-  },[])
+    }
+
+    setIso(gal);
+
+  }, [listaportifolio]);
+
+  useEffect(() => {
+     console.log('ESTADO:', estado);
+     if (estado === false) {
+        carregaPortifolio();
+    }
+  }, [estado, carregaPortifolio]);
+
+  useEffect(() => {  //listen//
+    const channel = echo.channel('portfolio');
+
+    channel.listen('.portfolio.updated', (event) => {
+        console.log('Portfolio updated:', event.portfolioId);
+        carregaPortifolio();
+    });
+
+    return () => {
+        echo.leaveChannel('portfolio');
+    };
+  }, [carregaPortifolio]);
 
   return (
+    loading ? (
+        <div className="text-center py-5">
+            <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    ) : (
      <section id="portfolio" class="portfolio section">
 
       {/* <!-- Section Title --> */}
@@ -57,284 +260,73 @@ const SectionPortifolio = ({ appName }) => {
 
         <div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
 
-          <div class="filter-header" data-aos="fade-up" data-aos-delay="100">
-            <ul class="portfolio-filters isotope-filters">
-              <li data-filter="*" class="filter-active">Tudo</li>
-              <li data-filter=".filter-certificado">Certificado</li>
-              <li data-filter=".filter-campanha">Campanhas</li>
-              <li data-filter=".filter-web">Web</li>
-              <li data-filter=".filter-branding">Branding</li>
-              <li data-filter=".filter-campaign">Campaign</li>
-              <li data-filter=".filter-print">Print</li>
-            </ul>
-          </div>{/* <!-- End Filter Header --> */}
+          <CompFilters
+               listafiltros={listafiltros}
+               handleFilterKeyChange={handleFilterKeyChange}
+               isoFiltro={isoFiltro}
+          />
 
           <div class="row g-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
+            {listaportifolio.map((item, index) => (
+                    <div
+                        key={`${item.por_id_por}-${item.id}`}
+                        className={`col-lg-6 col-md-6 portfolio-item isotope-item ${item.filtro}`}
+                    >
+                        <div className="portfolio-card">
+                            <div className="portfolio-image">
 
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-web">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/doacao.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/doacao.png'} target='_blank' title="Doações Platform" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
+                                <img
+                                    src={imagem + item.path}
+                                    className="img-fluid"
+                                    alt={item.nome}
+                                    loading="lazy"
+                                />
+
+                                <div className="portfolio-overlay">
+                                    <div className="overlay-actions">
+
+                                        <a
+                                            href={imagem + item.path}
+                                            target="_blank"
+                                            title={item.nome}
+                                            data-gallery="portfolio-gallery"
+                                            className="glightbox action-btn"
+                                        >
+                                            <i className="bi bi-arrows-fullscreen"></i>
+                                        </a>
+
+                                        <a
+                                            href="portfolio-details.html"
+                                            target="_blank"
+                                            title="View Project"
+                                            className="action-btn"
+                                        >
+                                            <i className="bi bi-arrow-right"></i>
+                                        </a>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="portfolio-content">
+                                <span className="portfolio-category">
+                                    {item.descricao}
+                                </span>
+
+                                <h4 className="portfolio-title">
+                                    {item.nome}
+                                </h4>
+                            </div>
+                        </div>
                     </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Web</span>
-                  <h4 class="portfolio-title">Doações</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-certificado">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/certificado.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/certificado.png'} target='_blank' title="Digital Platform" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Certificados</span>
-                  <h4 class="portfolio-title">Certificado</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
+                ))}
 
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campanha">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/agosto_lilas.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/agosto_lilas.png'} target='_blank' title="Campanha Agosto Lilás" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campanha</span>
-                  <h4 class="portfolio-title">Agosto Lilás</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campanha">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/bazar.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/bazar.png'} target='_blank' title="Campanha Agosto Lilás" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campanha</span>
-                  <h4 class="portfolio-title">Bazar</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campanha">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/preces.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/preces.png'} target='_blank' title="Grupo de Irradiação" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campanha</span>
-                  <h4 class="portfolio-title">Grupo de Irradiação</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campanha">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'carrosel/projeto_cesta.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'carrosel/projeto_cesta.png'} target='_blank' title="Digital Platform" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campanha</span>
-                  <h4 class="portfolio-title">Cestas Básicas</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-web">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-3.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-3.webp'} target='_blank' title="Digital Platform" data-gallery="portfolio-gallery-web" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Web</span>
-                  <h4 class="portfolio-title">Integração Social</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campanha">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'carrosel/projeto_sementes.png'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'carrosel/projeto_sementes.png'} target='_blank' title="Digital Platform" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campanha</span>
-                  <h4 class="portfolio-title">Sementes do Amanhã</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campaign">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-11.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-11.webp'} target='_blank' title="Launch Strategy" data-gallery="portfolio-gallery-campaign" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campaign</span>
-                  <h4 class="portfolio-title">Launch Strategy</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-print">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-5.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-5.webp'} target='_blank' title="Editorial Design" data-gallery="portfolio-gallery-print" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Print</span>
-                  <h4 class="portfolio-title">Editorial Design</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-web">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-1.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-1.webp'} target='_blank' title="Interface System" data-gallery="portfolio-gallery-web" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Web Design</span>
-                  <h4 class="portfolio-title">Interface System</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-branding">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-9.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-9.webp'} target='_blank' title="Brand Refresh" data-gallery="portfolio-gallery-branding" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Branding</span>
-                  <h4 class="portfolio-title">Brand Refresh</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-campaign">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-2.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-2.webp'} target='_blank' title="Market Expansion" data-gallery="portfolio-gallery-campaign" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Campaign</span>
-                  <h4 class="portfolio-title">Market Expansion</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-            <div class="col-lg-6 col-md-6 portfolio-item isotope-item filter-print">
-              <div class="portfolio-card">
-                <div class="portfolio-image">
-                  <img src={imagem+'portfolio/portfolio-6.webp'} class="img-fluid" alt="" loading="lazy"></img>
-                  <div class="portfolio-overlay">
-                    <div class="overlay-actions">
-                      <a href={imagem+'portfolio/portfolio-6.webp'} target='_blank' title="Publication Series" data-gallery="portfolio-gallery-print" class="glightbox action-btn"><i class="bi bi-arrows-fullscreen"></i></a>
-                      <a href="portfolio-details.html" target='_blank' title="View Project" class="action-btn"><i class="bi bi-arrow-right"></i></a>
-                    </div>
-                  </div>
-                </div>
-                <div class="portfolio-content">
-                  <span class="portfolio-category">Print</span>
-                  <h4 class="portfolio-title">Publication Series</h4>
-                </div>
-              </div>
-            </div>{/* <!-- End Portfolio Item --> */}
-
-          </div>{/* <!-- End Portfolio Container --> */}
-
-          {/* <div class="portfolio-cta" data-aos="fade-up" data-aos-delay="300">
-            <a href="portfolio.html" class="view-all-link">View All Projects <i class="bi bi-arrow-right"></i></a>
-          </div> */}
+          </div>
 
         </div>
-
       </div>
-
     </section>
-
+    )
   )
 }
 export default SectionPortifolio

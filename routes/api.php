@@ -66,6 +66,12 @@ use App\Http\Controllers\Api\VTratamentoController;
 use App\Http\Controllers\Api\InfoPayController;
 use App\Http\Controllers\Api\MuralController;
 use App\Http\Controllers\Api\EnderecoController;
+use App\Http\Controllers\Api\CategoriaPortifolioController;
+use App\Http\Controllers\Api\PortifolioController;
+
+
+
+
 
 
 
@@ -160,6 +166,8 @@ Route::apiResource('vtratamento', VTratamentoController::class);
 //pagamentos
 Route::apiResource('infopay', InfoPayController::class)->middleware('auth:sanctum');
 
-//site
+//site Principal
 Route::apiResource('mural', MuralController::class)->middleware('auth:sanctum');
+Route::apiResource('categoriaportifolio', CategoriaPortifolioController::class)->middleware('auth:sanctum');
+Route::apiResource('portifolio', PortifolioController::class)->middleware('auth:sanctum');
 

@@ -48,6 +48,8 @@ export { default as Menu } from './cadastros/Menu';
 export { default as InfTecnica } from './cadastros/InfTecnica';
 export { default as InfAssefrak } from './cadastros/InfAssefrak';
 export { default as Mural } from './cadastros/Mural';
+export { default as CategoriaPortifolio } from './cadastros/CategoriaPortifolio';
+export { default as Portifolio } from './cadastros/Portifolio';
 
 // LISTAGENS
 export { default as ListaAcolhidos } from './listagem/ListaAcolhidos';
@@ -95,6 +97,8 @@ export { default as ListaMenu } from './listagem/ListaMenu';
 export { default as ListaInfTecnica } from './listagem/ListaInfTecnica';
 export { default as ListaInfAssefrak } from './listagem/ListaInfAssefrak';
 export { default as ListaMural } from './listagem/ListaMural';
+export { default as ListaCategoriaPortifolio } from './listagem/ListaCategoriaPortifolio';
+export { default as ListaPortifolio } from './listagem/ListaPortifolio';
 
 // GRÁFICOS
 export { default as GraficoEntrevista } from './graficos/GraficoEntrevista';

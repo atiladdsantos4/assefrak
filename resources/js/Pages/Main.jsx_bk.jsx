@@ -1,11 +1,14 @@
-import { React,useEffect, useState, useRef,memo } from 'react';
+import { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import Footer from './componentes/Footer';
 import Header from './componentes/Header';
 import SectionHero from './sections/SectionHero';
 import SectionAbout from './sections/SectionAbout';
 import SectionServices from './sections/SectionServices';
 import SectionWhyUs from './sections/SectionWhyUs';
-import SectionPortifolio from './sections/SectionPortifolio';
+//import SectionPortifolio from './sections/SectionPortifolio';
+const SectionPortifolio = lazy(() =>
+    import('./sections/SectionPortifolio')
+);
 import SectionTestimonials from './sections/SectionTestimonials';
 import SectionTeam from './sections/SectionTeam';
 import SectionPricing from './sections/SectionPricing';
@@ -23,6 +26,7 @@ import Carrosel from './componentes/Carrosel';
 import ModalProgramacao from './componentes/ModalProgramacao';
 import ModalCursos from './componentes/ModalCursos';
 import SectionLivraria from './sections/SectionLivaria';
+import SectionHistoria from './sections/SectionHistoria';
 import { ModalQrCode } from './componentes/ModalQrCode';
 
 
@@ -45,16 +49,19 @@ const Main = ({ appName }) => {
   const [estpalestra,setEstpalestra] = useState(true)
   const [estcurso,setEstcurso] = useState(true)
   const [estlivro,setEstlivro] = useState(true)
+  const [estportifolio,setEstportifolio] = useState(true)
   const [dadoscurso,setDadoscurso]  = useState(null)
   const [dadospublico,setDadospublico]  = useState(null)
   const targetRef = useRef(null);
   const targetPalRef = useRef(null);
   const targetCurRef = useRef(null);
   const targetLivRef = useRef(null);
+  const targetPortRef = useRef(null);
   const [hasReached, setHasReached] = useState(false);
   const [hasPalReached, setHasPalReached] = useState(false);
   const [hasCurReached, setHasCurReached] = useState(false);
   const [hasLivReached, setHasLivReached] = useState(false);
+  const [hasPortReached, setHasPortReached] = useState(false);
   //modal livro
   const [livro,setLivro] = useState('')
   const [autor,setAutor] = useState('')
@@ -67,114 +74,54 @@ const Main = ({ appName }) => {
       setOpenmodallivro(true)
   }
 
-  useEffect(() => {
-     document.documentElement.setAttribute('data-coreui-theme', theme_light);
-     setModal(true)
-     /*scroll */
-        const observer = new IntersectionObserver(
-            ([entry]) => {
+
+useEffect(() => {
+    document.documentElement.setAttribute('data-coreui-theme', theme_light);
+    setModal(true);
+
+    const targets = [
+        { ref: targetRef, set: setEstevento, reached: setHasReached, name: 'evento' },
+        { ref: targetPalRef, set: setEstpalestra, reached: setHasPalReached, name: 'palestra' },
+        { ref: targetCurRef, set: setEstcurso, reached: setHasCurReached, name: 'curso' },
+        { ref: targetLivRef, set: setEstlivro, reached: setHasLivReached, name: 'livro' },
+        { ref: targetPortRef,set: setEstportifolio, reached: setHasPortReached, name: 'portfolio' }
+    ];
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    setHasReached(true);
-                    console.log('Element reached!');
-                    if(estevento == true){//so carrega se estiver true
-                    console.log('carreguei o load evento')
-                    setEstevento(false)//caso nao seja acessado pelo click dispara pelo evento onscroll
+                    const target = targets.find(item => item.ref.current === entry.target);
+
+                    if (target) {
+                        target.reached(true);
+
+                        if (target.set) {
+                            target.set(false);
+                        }
+
+                        observer.unobserve(entry.target);
+
+                        console.log('carreguei:', target.name);
                     }
-                    // Fire your custom logic here
                 }
-            },
-            {
-                root: null, // uses the viewport
-                threshold: 0.5, // triggers when 50% of the element is visible
-            }
-        );
-
-        const observerpal = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setHasPalReached(true);
-                    console.log('Element reached!');
-                    if(estpalestra == true){//so carrega se estiver true
-                        console.log('carreguei o load palestra')
-                        setEstpalestra(false)//caso nao seja acessado pelo click dispara pelo evento onscroll
-                    }
-                    // Fire your custom logic here
-                }
-            },
-            {
-                root: null, // uses the viewport
-                threshold: 0.5, // triggers when 50% of the element is visible
-            }
-        );
-
-        const observercur = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setHasCurReached(true);
-                    console.log('Element reached!');
-                    if(estcurso == true){//so carrega se estiver true
-                        console.log('carreguei o load curso')
-                        setEstcurso(false)//caso nao seja acessado pelo click dispara pelo evento onscroll
-                    }
-                    // Fire your custom logic here
-                }
-            },
-            {
-                root: null, // uses the viewport
-                threshold: 0.5, // triggers when 50% of the element is visible
-            }
-        );
-
-        const observerliv = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setHasLivReached(true);
-                    console.log('Element reached!');
-                    if(estlivro == true){//so carrega se estiver true
-                        console.log('carreguei o load livro')
-                        setEstlivro(false)//caso nao seja acessado pelo click dispara pelo evento onscroll
-                    }
-                    // Fire your custom logic here
-                }
-            },
-            {
-                root: null, // uses the viewport
-                threshold: 0.5, // triggers when 50% of the element is visible
-            }
-        );
-
-        if (targetRef.current) {
-           observer.observe(targetRef.current);
+            });
+        },
+        {
+            root: null,
+            threshold: 0.5
         }
+    );
 
-        if (targetPalRef.current) {
-           observerpal.observe(targetPalRef.current);
+    targets.forEach(({ ref }) => {
+        if (ref.current) {
+            observer.observe(ref.current);
         }
+    });
 
-        if (targetCurRef.current) {
-           observercur.observe(targetCurRef.current);
-        }
+    return () => observer.disconnect();
 
-        if (targetLivRef.current) {
-           observerliv.observe(targetLivRef.current);
-        }
-
-        return () => {
-            if (targetRef.current) {
-               observer.unobserve(targetRef.current);
-            }
-            if (targetPalRef.current) {
-               observerpal.unobserve(targetPalRef.current);
-            }
-            if (targetCurRef.current) {
-               observercur.unobserve(targetCurRef.current);
-            }
-            if (targetLivRef.current) {
-               observerliv.unobserve(targetLivRef.current);
-            }
-        };
-    /* scrool event */
-  },[])
+}, []);
 
   const closeModal = () =>{
     setModal(false)
@@ -184,12 +131,6 @@ const Main = ({ appName }) => {
     setModalcurso(false)
   }
 
-//   const ScLivraria = memo(function Child() {
-//       console.log('Child ScLivraria rendered'+estlivro);
-//       return(
-//         <SectionLivraria estado={estlivro} open={AbreModalLivro}/>
-//       )
-//   },[estlivro]);
 
   return (
          <>
@@ -198,6 +139,7 @@ const Main = ({ appName }) => {
          {/* <ModalQrCode livro={livro} autor={autor} valor={preco}  copia={copia} imagem={img} isOpen={openmodallivro} close={setOpenmodallivro}/> */}
          <Header clickevento={setEstevento} clickpalestra={setEstpalestra} opencursos={setModalcurso}/>
             <main className="main">
+                <SectionHistoria mudatela={setTela}/>
                 <SectionOurStory mudatela={setTela}/>
                 {/* <!-- Hero Section --> */}
                 <SectionHero mudatela={setTela}/>
@@ -220,7 +162,8 @@ const Main = ({ appName }) => {
                 {/* <!-- Portfolio Section --> */}
                 <div ref={targetRef} style={{ background: hasReached ? 'white' : 'lightcoral', height: '1px' }}></div>
                 <SectionEventos estado={estevento}/>
-                <SectionPortifolio/>
+                <div ref={targetPortRef} style={{ background: hasPortReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <SectionPortifolio estado={estportifolio}/>
                 {/* <!-- /Portfolio Section --> */}
                 {/* <!-- Testimonials Section --> */}
                 <div ref={targetCurRef} style={{ background: hasCurReached ? 'white' : 'lightcoral', height: '1px' }}></div>

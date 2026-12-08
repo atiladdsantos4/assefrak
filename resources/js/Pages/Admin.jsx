@@ -102,7 +102,11 @@ import {
     GraficoEntrevista,
     GraficoTratamento,
     Mural,
-    ListaMural
+    ListaMural,
+    CategoriaPortifolio,
+    ListaCategoriaPortifolio,
+    Portifolio,
+    ListaPortifolio
 } from './imports';
 
 // The Main component receives props passed from the Laravel controller
@@ -113,7 +117,7 @@ const Main = ({ appName }) => {
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
   const [view,setView] = useState(null)
-  const [telaatual,setTelaatual] = useState('Colaborador');
+  const [telaatual,setTelaatual] = useState('Portifolio');
   const [ambiente,setAmbiente] = useState(null);
   const [param,setParam] = useState(null);
   const [paramestado,setParamestado] = useState(null);
@@ -486,6 +490,22 @@ const Main = ({ appName }) => {
         case "ListaMural":
             return(<ListaMural tela={setTelaatual} altera={setParam}/>)
         break
+
+        case "CategoriaPortifolio":
+            return (<CategoriaPortifolio tela={setTelaatual} param={param} />)
+        break;
+
+        case "ListaCategoriaPortifolio":
+            return(<ListaCategoriaPortifolio tela={setTelaatual} altera={setParam}/>)
+        break
+
+        case "Portifolio":
+            return (<Portifolio tela={setTelaatual} param={param} />)
+        break;
+
+        case "ListaPortifolio":
+            return (<ListaPortifolio tela={setTelaatual} altera={setParam}/>)
+        break;
 
      }
   }

@@ -3,11 +3,12 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig({
     base: './',
     build: {
-            chunkSizeWarningLimit: 3000,
+            chunkSizeWarningLimit: 4000,
             rollupOptions: {
                 output: {
                     // Set fixed names for entry files, chunks, and general assets
@@ -28,6 +29,13 @@ export default defineConfig({
             ],
         }),
         react(),
+        visualizer({
+            filename: 'bundle-analysis.html',
+            open: true,
+            gzipSize: true,
+            brotliSize: true
+        })
+        
         //tailwindcss(),
     ],
     server: {
