@@ -11,6 +11,7 @@
         "dev": "env-cmd -f .env.devassefrak vite"
     },
     "devDependencies": {
+        "@capacitor/cli": "^9.1.1",
         "@laravel/echo-react": "^2.6.3",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^9.0.1",
@@ -22,6 +23,7 @@
         "vite": "^8.0.0"
     },
     "dependencies": {
+        "@capacitor/core": "^9.1.1",
         "@coreui/coreui": "^5.9.0",
         "@coreui/react": "^5.13.0",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",

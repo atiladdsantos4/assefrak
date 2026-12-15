@@ -584,7 +584,7 @@ const ImageHeader = () =>{
                     <div className='mb-3'>
                        Listagem:&nbsp;<CBadge color='primary'>{listapesquisa}</CBadge>&nbsp;<CBadge color='secondary'>{textopesquisa}</CBadge>
                     </div>
-                    <CTable className='tabela'>
+                    <CTable className='tabela'  responsive>
                         <CTableHead style={{fontSize:'11px !important'}}>
                             <CTableRow>
                                  <CTableHeaderCell colSpan="8" className='clthinputtext'style={{fontSize:'14px !important',textAlign:'center',borderRadius:'5px 5px 0px 0px',fontSize:'11px !important'}} scope="col">

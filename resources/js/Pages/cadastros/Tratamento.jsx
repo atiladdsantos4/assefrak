@@ -24,6 +24,7 @@ const Tratamento = (props) => {
     const [loadpage, setLoadpage] = useState(false)
     const [loadtabela, setLoadtabela] = useState(false)
     const [loadsave, setLoadsave] = useState(false)
+    const [loadficha, setLoadficha] = useState(false)
     const [acaomodal, setAcaomodal] = useState('novo')
     const [est, setEst] = useState(false)
     const [idtratamento, setIdtratamento] = useState(null)
@@ -421,6 +422,7 @@ const Tratamento = (props) => {
                 // array_city.unshift({cid_id_cid:'',cid_descricao:'Selecione a Cidade'})
                 // setListacidade(array_city)
                 setLoadpage(false)
+                setLoadficha(false)
             }
             catch (error) {
                 console.error("One of the requests failed", error);
@@ -457,8 +459,10 @@ const Tratamento = (props) => {
 
     //somente pra carregar fichas//
     useEffect(()=>{
+        setLoadficha(true)
         setIdentrevista(null)
         setTextoentrevista('')
+        console.log('acolhido:'+acolhido)
         axios.get(`${endpoint}/fichaentrevista?listagem=S&acolhido=${acolhido}`,{
             headers: {
                 Accept: 'application/json',
@@ -467,8 +471,14 @@ const Tratamento = (props) => {
             },
         })
          .then((result) => {
-            let lista = result.data.data.filter((item)=>item.fie_id_tra == null)
-            setListaentrevista(lista)
+            setLoadficha(false)
+            if( acolhido != null){
+                let lista = result.data.data.filter((item)=>item.fie_id_tra == null
+                || item.fie_id_fie == identrevistaparam)
+                setListaentrevista(lista)
+            } else {
+                setListaentrevista([])
+            }
          })
          if(param != null){
             if(identrevistaparam){
@@ -1184,7 +1194,7 @@ const Tratamento = (props) => {
                                                  className={turvo}/>)}
                                         </CCol>
                                         <CCol md={4}>
-                                                { loadpage
+                                                { loadpage || loadficha
                                                 ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
                                                 : (<InputFicha/>)}
                                         </CCol>
@@ -1299,7 +1309,7 @@ const Tratamento = (props) => {
                                                     Nova Ocorrência&nbsp;<FontAwesomeIcon size="lg" icon={faCirclePlus} />
                                                     </CButton>
                                             </div>
-                                            <CTable className='tabela'>
+                                            <CTable className='tabela' responsive>
                                                     <CTableHead>
                                                         <CTableRow>
                                                             <CTableHeaderCell className='clthinputtext'style={{borderRadius:'5px 0px 0px 0px',fontSize:'11px !important'}} scope="col">#</CTableHeaderCell>

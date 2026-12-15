@@ -2,6 +2,86 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 
+// Dynamic menu item
+const ItemMenu = ({ item,handleClick }) => {
+        if (!item.secondlevel || item.secondlevel.length === 0) {
+            return null;
+        }
+        return (
+            <li className="dropdown">
+
+                <a href="#">
+                    <span className={item.men_classe}>
+                        {item.men_name}
+                    </span>
+
+                    <i className="bi bi-chevron-down toggle-dropdown"></i>
+                </a>
+
+                <ul className="ul_cab">
+
+                    {item.secondlevel.map(child => {
+
+                        if (
+                            !child.secondlevel ||
+                            child.secondlevel.length === 0
+                        ) {
+                            return (
+                                <LastItemMenu
+                                    key={child.men_id_men}
+                                    item={child}
+                                    handleClick={handleClick}
+                                />
+                            );
+                        }
+
+                        return (
+                            <li
+                                className="dropdown"
+                                key={child.men_id_men}
+                            >
+
+                                <a href="#">
+                                    <span>{child.men_name}</span>
+
+                                    <i className="bi bi-chevron-down toggle-dropdown"></i>
+                                </a>
+
+                                <ul className="ul_cab">
+
+                                    {child.secondlevel.map(subitem => (
+                                        <LastItemMenu
+                                            key={subitem.men_id_men}
+                                            item={subitem}
+                                            handleClick={handleClick}
+                                        />
+                                    ))}
+
+                                </ul>
+                            </li>
+                        );
+                    })}
+
+                </ul>
+            </li>
+        );
+};
+
+// Menu leaf item
+ const LastItemMenu = ({ item, handleClick }) => {
+
+        return (
+            <li>
+                <a
+                    href="#"
+                    onClick={(e) => handleClick(e, item.men_click)}
+                >
+                    {item.men_name}
+                </a>
+            </li>
+        );
+};
+
 const HeaderAdmin = (props) => {
 
     const {
@@ -169,22 +249,10 @@ const HeaderAdmin = (props) => {
         setRefreshMenu(prev => !prev);
     };
 
-    // Menu leaf item
-    const LastItemMenu = ({ item }) => {
 
-        return (
-            <li>
-                <a
-                    href="#"
-                    onClick={(e) => handleClick(e, item.men_click)}
-                >
-                    {item.men_name}
-                </a>
-            </li>
-        );
-    };
 
     // Dynamic menu item
+    /*
     const ItemMenu = ({ item }) => {
 
         if (!item.secondlevel || item.secondlevel.length === 0) {
@@ -248,6 +316,7 @@ const HeaderAdmin = (props) => {
             </li>
         );
     };
+    */
 
     return (
 
@@ -289,6 +358,7 @@ const HeaderAdmin = (props) => {
                             <ItemMenu
                                 key={item.men_id_men}
                                 item={item}
+                                handleClick={handleClick}
                             />
                         ))}
                     </ul>

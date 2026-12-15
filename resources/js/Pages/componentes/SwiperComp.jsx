@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
@@ -19,6 +20,18 @@ export default function SwiperComp(props) {
             pagination={{ type: 'progressbar' }}
             navigation={true}
             loop={true}
+            updateOnWindowResize={true}
+            spaceBetween={20}
+            breakpoints={{
+                0: {
+                    slidesPerView: 1.05,
+                    spaceBetween: 15
+                },
+                768: {
+                    slidesPerView: 1,
+                    spaceBetween: 20
+                }
+            }}
             autoplay={{
                 delay: 2500,
                 disableOnInteraction: false,

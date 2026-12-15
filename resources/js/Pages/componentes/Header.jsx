@@ -31,9 +31,6 @@ const Header = (props) => {
 
 
   useEffect(() => {
-   /**
-   * Mobile nav toggle
-   */
     const mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
 
     function mobileNavToogle() {
@@ -45,9 +42,6 @@ const Header = (props) => {
         mobileNavToggleBtn.addEventListener('click', mobileNavToogle);
     }
 
-   /**
-   * Hide mobile nav on same-page/hash links
-   */
     document.querySelectorAll('#navmenu a').forEach(navmenu => {
         navmenu.addEventListener('click', () => {
         if (document.querySelector('.mobile-nav-active') && !navmenu.classList.contains('toggle-dropdown')) {
@@ -57,9 +51,6 @@ const Header = (props) => {
 
     });
 
-    /**
-    * Toggle mobile nav dropdowns
-    */
     document.querySelectorAll('.navmenu .toggle-dropdown').forEach(navmenu => {
         navmenu.addEventListener('click', function(e) {
         e.preventDefault();
@@ -68,8 +59,6 @@ const Header = (props) => {
         e.stopImmediatePropagation();
         });
     });
-
-
 
   },[])
 
@@ -98,6 +87,7 @@ const Header = (props) => {
                 <li><a href="#team">Equipe</a></li>
                 <li class="dropdown"><a href="#"><span>Outros</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
                     <ul>
+                    <li><a href="#aniversariantes">Aniversariantes</a></li>
                     <li><a href="#allan">Allan Kardec</a></li>
                     <li><a href="#mural">Mural</a></li>
                     <li><a href="#" onClick={(e)=>scrollToId(e,'livraria')}>Livraria</a></li>

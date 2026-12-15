@@ -618,7 +618,7 @@ const ControlePresenca = (props) => {
                                 { loadpage
                                     ? (<div style={style_placeholder}><CPlaceholder className='grad68full' xs={12} size="lg"/></div>)
                                     :(
-                                    <CTable className='tabela'>
+                                    <CTable className='tabela' responsive>
                                         <CTableHead style={{fontSize:'11px !important'}}>
                                             <CTableRow>
                                                 <CTableHeaderCell className='clthinputtext'style={{borderRadius:'5px 0px 0px 0px',fontSize:'11px !important'}} scope="col">#</CTableHeaderCell>

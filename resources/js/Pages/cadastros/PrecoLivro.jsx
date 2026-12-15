@@ -1338,7 +1338,7 @@ const PrecoLivro = (props) => {
                                 </CInputGroup>
                             </div>
                         </div>
-                        <CTable className='tabela'>
+                        <CTable className='tabela' responsive>
                                 <CTableHead style={{fontSize:'11px !important'}}>
                                     <CTableRow>
                                         <CTableHeaderCell className='clthinputtext'style={{borderRadius:'5px 0px 0px 0px',fontSize:'11px !important'}} scope="col">#</CTableHeaderCell>

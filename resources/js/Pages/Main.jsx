@@ -27,6 +27,7 @@ import ModalProgramacao from './componentes/ModalProgramacao';
 import ModalCursos from './componentes/ModalCursos';
 import SectionLivraria from './sections/SectionLivaria';
 import SectionHistoria from './sections/SectionHistoria';
+import SectionAniversariantes from './sections/SectionAniversariantes';
 import { ModalQrCode } from './componentes/ModalQrCode';
 
 
@@ -50,6 +51,7 @@ const Main = ({ appName }) => {
   const [estcurso,setEstcurso] = useState(true)
   const [estlivro,setEstlivro] = useState(true)
   const [estportifolio,setEstportifolio] = useState(true)
+  const [estniver,setEstniver] = useState(false)
   const [dadoscurso,setDadoscurso]  = useState(null)
   const [dadospublico,setDadospublico]  = useState(null)
   const targetRef = useRef(null);
@@ -152,6 +154,7 @@ useEffect(() => {
                 {/* <!-- /Kardec Section --> */}
                 {/* <!-- Services Section --> */}
                 <SectionServices tela={tela}/>
+                <SectionAniversariantes estado={estniver} muda={setEstniver}/>
                 {/* <!-- /Services Section --> */}
                 {/* <!-- Why Us Section --> */}
                 <SectionCarrosel/>
