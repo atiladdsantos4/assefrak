@@ -573,7 +573,7 @@ const ListaPalestra = (props) => {
                 </div>
               </div>
 
-              <CTable className='tabela'>
+              <CTable className='tabela'  responsive>
                 <CTableHead>
                   <CTableRow>
                     <CTableHeaderCell className='clthinputtext' style={{ borderRadius: '5px 0px 0px 0px', fontSize: '11px !important' }} scope="col">#</CTableHeaderCell>

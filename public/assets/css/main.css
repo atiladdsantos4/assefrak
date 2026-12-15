@@ -813,6 +813,71 @@ textarea::placeholder {
   animation: animate-preloader 1.5s linear infinite;
 }
 
+/* DESKTOP PRELOADER - ASSEFRAK LOGO
+@media (min-width: 768px) {
+
+    #preloader::before {
+        content: "";
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 150px;
+        height: 110px;
+        transform: translate(-50%, -50%);
+        border: none;
+        border-radius: 8px;
+        background: url('../img/telas/assefrak_preload.png') center / contain no-repeat;
+        animation: none;
+    }
+}
+*/
+
+/* DESKTOP PRELOADER - ASSEFRAK */
+@media (min-width: 768px) {
+
+    #preloader {
+        background: #ffffff;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #preloader::before {
+        content: "";
+        position: fixed;
+        width: 150px;
+        height: 110px;
+        top: 50%;
+        left: 50%;
+        border: none;
+        border-radius: 0;
+        background: url('../img/telas/assefrak_preload.png') center / contain no-repeat;
+        transform: translate(-50%, -50%) scale(0.85);
+        animation: assefrakIntro 1s ease forwards;
+    }
+
+    #preloader.preloader-hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+}
+
+@keyframes assefrakIntro {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+/* END DESKTOP PRELOADER */
+/* END DESKTOP PRELOADER */
+
 @keyframes animate-preloader {
   0% {
     transform: rotate(0deg);

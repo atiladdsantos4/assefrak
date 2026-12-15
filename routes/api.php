@@ -68,6 +68,7 @@ use App\Http\Controllers\Api\MuralController;
 use App\Http\Controllers\Api\EnderecoController;
 use App\Http\Controllers\Api\CategoriaPortifolioController;
 use App\Http\Controllers\Api\PortifolioController;
+use App\Http\Controllers\Api\AniversarioController;
 
 
 
@@ -170,4 +171,5 @@ Route::apiResource('infopay', InfoPayController::class)->middleware('auth:sanctu
 Route::apiResource('mural', MuralController::class)->middleware('auth:sanctum');
 Route::apiResource('categoriaportifolio', CategoriaPortifolioController::class)->middleware('auth:sanctum');
 Route::apiResource('portifolio', PortifolioController::class)->middleware('auth:sanctum');
+Route::apiResource('aniversario', AniversarioController::class)->middleware('auth:sanctum');
 

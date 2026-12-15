@@ -62,13 +62,29 @@
 
   /**
    * Preloader
-   */
   const preloader = document.querySelector('#preloader');
   if (preloader) {
     window.addEventListener('load', () => {
       preloader.remove();
     });
   }
+  */
+ /**
+ * Preloader
+ */
+const preloader = document.querySelector('#preloader');
+
+if (preloader) {
+    window.addEventListener('load', () => {
+
+        preloader.classList.add('preloader-hide');
+
+        setTimeout(() => {
+            preloader.remove();
+        }, 600);
+
+    });
+}
 
   /**
    * Scroll top button
