@@ -29,6 +29,7 @@ import SectionLivraria from './sections/SectionLivaria';
 import SectionHistoria from './sections/SectionHistoria';
 import SectionAniversariantes from './sections/SectionAniversariantes';
 import { ModalQrCode } from './componentes/ModalQrCode';
+import { ModalEntrevista } from './componentes/ModalEntrevista';
 
 
 // import { NavbarComp } from '../layouts/NavbarComp';
@@ -37,7 +38,9 @@ import { ModalQrCode } from './componentes/ModalQrCode';
 
 
 // The Main component receives props passed from the Laravel controller
-const Main = ({ appName }) => {
+const Main = ( props) => {
+  const { token, atendimento, conviteErro  } = props;
+  console.log('TOKEN:', token);
   const theme_dark = import.meta.env.VITE_APP_THEME_DARK
   const theme_light = import.meta.env.VITE_APP_THEME_LIGHT
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
@@ -45,6 +48,8 @@ const Main = ({ appName }) => {
   const [openmodal,setModal] = useState(false)
   const [openmodalcurso,setModalcurso] = useState(false)
   const [openmodallivro,setOpenmodallivro ] = useState(false)
+  const [openmodalentrevista,setOpenmodalentrevista ] = useState(false)
+  const [dadosmodalentrevista,setDadosmodalentrevista ] = useState(null)
   const [tela,setTela] = useState(0)
   const [estevento,setEstevento] = useState(true)
   const [estpalestra,setEstpalestra] = useState(true)
@@ -76,8 +81,32 @@ const Main = ({ appName }) => {
       setOpenmodallivro(true)
   }
 
+  const openEntrevista = () => {
+    setOpenmodalentrevista(true)
+  }
+
 
 useEffect(() => {
+    if (conviteErro) {
+        console.log('conviteErro:'+conviteErro)
+        setDadosmodalentrevista({ conviteErro });
+        openEntrevista();
+        return;
+    }
+
+    if (token && atendimento) {
+        setDadosmodalentrevista({
+            ...atendimento,
+            token,
+            tipoParticipante: 'acolhido'
+        });
+
+    openEntrevista();
+}
+
+}, [token, atendimento, conviteErro]);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-coreui-theme', theme_light);
     setModal(true);
 
@@ -137,14 +166,15 @@ useEffect(() => {
   return (
          <>
          <ModalProgramacao open={openmodal} close={closeModal} imagem={imagem}/>
-         <ModalCursos open={openmodalcurso} close={closeModalCurso} dados={dadoscurso} publico={dadospublico}/>
+         <ModalEntrevista  open={openmodalentrevista} close={setOpenmodalentrevista} dados={dadosmodalentrevista}/>
+         <ModalCursos open={openmodalcurso} close={closeModalCurso} dados={dadoscurso} publico={dadospublico} conviteErro={conviteErro}/>
          {/* <ModalQrCode livro={livro} autor={autor} valor={preco}  copia={copia} imagem={img} isOpen={openmodallivro} close={setOpenmodallivro}/> */}
          <Header clickevento={setEstevento} clickpalestra={setEstpalestra} opencursos={setModalcurso}/>
             <main className="main">
                 <SectionHistoria mudatela={setTela}/>
                 <SectionOurStory mudatela={setTela}/>
                 {/* <!-- Hero Section --> */}
-                <SectionHero mudatela={setTela}/>
+                <SectionHero mudatela={setTela} openmodal={setOpenmodalentrevista} dados={setDadosmodalentrevista}/>
                 {/* <!-- /Hero Section --> */}
                 {/* <!-- About Section --> */}
                 <SectionAbout/>

@@ -1,112 +1,324 @@
-import { React,useEffect } from 'react';
-// import { NavbarComp } from '../layouts/NavbarComp';
-// import { SidebarComp } from '../layouts/SidebarComp';
+
+import { useEffect, useState } from 'react';
+import { CPopover, CButton, CFormSelect, CSpinner  } from '@coreui/react';
+import axios from 'axios';
 
 
-
-// The Main component receives props passed from the Laravel controller
 const SectionHero = (props) => {
-  const {mudatela} = props
-  const theme_dark = import.meta.env.VITE_APP_THEME_DARK
-  const theme_light = import.meta.env.VITE_APP_THEME_LIGHT
-  const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
-  useEffect(() => {
-    const handleResize = () => {
-        const viewportWidth = window.innerWidth;
-        mudatela(viewportWidth)
-        console.log('largura'+viewportWidth)
-        let obj = null
-        if(viewportWidth < 700){
-           obj = document.getElementById('btn-app')
-           obj.href="https://api.whatsapp.com/send/?phone=+5571987507658&text=Quero mais infomações&type=phone_number&app_absent=0"
-        //    document.querySelectorAll('.faq-item h3, .faq-item .faq-toggle, .faq-item .faq-header').forEach((faqItem) => {
-        //         faqItem.addEventListener('click', () => {
-        //         faqItem.parentNode.classList.toggle('faq-active');
-        //         });
-        //    });
+    const { mudatela,openmodal } = props;
+    const endpoint = import.meta.env.VITE_APP_ENDPOINT_API;
+    const token = import.meta.env.VITE_APP_TOKEN;
+    const [role, setRole] = useState('acolhido');
+    const [codigoAcesso, setCodigoAcesso] = useState('');
+    const [colaboradores, setColaboradores] = useState([]);
+    const [loadingColaboradores, setLoadingColaboradores] = useState(false);
+    const [exibeColaboradores, setExibeColaboradores] = useState(false);
+    const [loadColaboradores, setLoadColaboradores] = useState(false);
+    const [colaboradorSelecionado, setColaboradorSelecionado] = useState('');
+    const [popoverVisible, setPopoverVisible] = useState(false);
+    const [atendimentos, setAtendimentos] = useState([]);
+    const [atendimentoSelecionado, setAtendimentoSelecionado] = useState('');
 
-        } else {
-           obj = document.getElementById('btn-app')
-           //obj = document.getElementsByClassName('btn-contact')
-           obj.href="https://web.whatsapp.com/send?phone=+5571987507658&text=Olá"
-           obj.target="_blank"
-        //    document.querySelectorAll('.faq-item h3, .faq-item .faq-toggle, .faq-item .faq-header').forEach((faqItem) => {
-        //         faqItem.addEventListener('click', () => {
-        //           faqItem.parentNode.classList.toggle('faq-active');
-        //         });
-        //    });
+    const theme_dark = import.meta.env.VITE_APP_THEME_DARK;
+    const theme_light = import.meta.env.VITE_APP_THEME_LIGHT;
+    const imagem = import.meta.env.VITE_APP_ENDPOINT_IMG;
 
-        }
-        //setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+
+    const config = {
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'multipart/form-data',
+            Authorization: 'Bearer ' + token,
+        },
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  },[])
+
+    useEffect(() => {
+        const handleResize = () => {
+            const viewportWidth = window.innerWidth;
+            mudatela(viewportWidth);
+            console.log('largura' + viewportWidth);
+
+            let obj = null;
+            if (!obj) return;
+            if (viewportWidth < 700) {
+                obj = document.getElementById('btn-app');
+                obj.href = "https://api.whatsapp.com/send/?phone=+5571987507658&text=Quero mais infomações&type=phone_number&app_absent=0";
+            } else {
+                obj = document.getElementById('btn-app');
+                obj.href = "https://web.whatsapp.com/send?phone=+5571987507658&text=Olá";
+                obj.target = "_blank";
+            }
+        };
+        handleResize();
+        window.addEventListener('resize', handleResize);
+
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
 
-  return (
-    <section id="hero" class="hero section light-background">
+    useEffect(() => {
+        if (!exibeColaboradores || loadColaboradores) return;
+         setLoadingColaboradores(true);
 
-        <div class="container">
+        axios.get(`${endpoint}/colaborador?listagem=S&atendimento=S`, config)
+            .then((response) => {
+                console.log('COLABORADORES:', response.data.data);
+                console.log('IS ARRAY:', Array.isArray(response.data.data));
+                setColaboradores(response.data.data);
+                setLoadColaboradores(true);
+                setLoadingColaboradores(false);
+            });
+    }, [exibeColaboradores, loadColaboradores]);
 
-            <div class="row">
+    const continuarAtendimento = () => {
+        if (role === 'colaborador') {
+            // Next step: collaborator selection
+            setPopoverVisible(false);
+            openmodal(true);
+            console.log('Colaborador selecionado');
+            return;
+        }
 
-            <div class="col-12" data-aos="fade-down">
+        if (role === 'acolhido') {
+            // Next step: validate authorization token
+            console.log('Validar código:', token);
+        }
+   };
 
-                <div class="hero-header">
-                <h1>Para o coração que está cansado a<span class="highlight">{' '}Assefrak</span> é o hospital de sua Alma</h1>
-                </div>
+    return (
+        <section id="hero" className="hero section light-background">
 
-            </div>{/*<!-- End Header Column --> */}
+            <div className="container">
 
-            </div>
-
-            <div class="row g-4 mt-4">
-
-            <div class="col-lg-7" data-aos="fade-up" data-aos-delay="100">
-
-                <div class="media-block">
-                    <img src={imagem+'preces.png'}  alt="Creative Digital Solutions" class="img-fluid"></img>
-                    <div class="overlay-content">
-                        <div class="stats-item">
-                            <span class="number">6000+</span>
-                            <span class="label">Pessoas Acolhidas</span>
+                <div className="row">
+                    <div className="col-12" data-aos="fade-down">
+                        <div className="hero-header">
+                            <h1>
+                                Para o coração que está cansado a
+                                <span className="highlight"> Assefrak</span>
+                                {' '}é o hospital de sua Alma
+                            </h1>
                         </div>
                     </div>
                 </div>
 
-            </div>
-            {/* <!-- End Media Column --> */}
+                <div className="row g-4 mt-4 align-items-stretch">
 
-            <div class="col-lg-5" data-aos="fade-up" data-aos-delay="200">
+                    {/* Image and statistics */}
+                    <div className="col-lg-7" data-aos="fade-up" data-aos-delay="100">
+                        <div className="media-block hero-media">
+                            <img
+                                src={imagem + 'preces.png'}
+                                alt="Reunião de Preces e Irradiações da Assefrak"
+                                className="img-fluid"
+                            />
 
-                <div class="info-block">
-                <p class="lead-text">Seu coração está cansado? O centro espírita é um hospital de almas. Oferecemos atendimento fraterno, passes e tratamento espiritual e escuta amiga para aliviar suas dores com muito amor e respeito. Venha receber um abraço espiritual.</p>
+                            <div className="overlay-content">
+                                <div className="stats-item">
+                                    <span className="number">6000+</span>
+                                    <span className="label">Pessoas Acolhidas</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                <ul class="feature-list">
-                    <li><i class="bi bi-check-circle-fill"></i> Atendimento Fraterno</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Passes Magnétticos</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Passes Espirituais</li>
-                    <li><i class="bi bi-check-circle-fill"></i> Reuniões Doutrinárias</li>
-                </ul>
+                    {/* Information and actions */}
+                    <div className="col-lg-5" data-aos="fade-up" data-aos-delay="200">
+                        <div className="info-block hero-info">
 
-                <div class="action-row">
-                    <a href="#services" class="btn-get-started">Ver Serviços</a>
-                    <a href="" id="btn-app" class="btn-contact">
-                    <i class="bi bi-whatsapp" style={{color:'green'}}></i>
-                    <span>Marque uma Vista</span>
-                    </a>
+                            <p className="lead-text">
+                                Seu coração está cansado? O centro espírita é um hospital
+                                de almas. Oferecemos atendimento fraterno, passes e
+                                tratamento espiritual e escuta amiga para aliviar suas
+                                dores com muito amor e respeito. Venha receber um
+                                abraço espiritual.
+                            </p>
+
+                            <ul className="feature-list">
+                                <li><i className="bi bi-check-circle-fill"></i> Atendimento Fraterno</li>
+                                <li><i className="bi bi-check-circle-fill"></i> Passes Magnéticos</li>
+                                <li><i className="bi bi-check-circle-fill"></i> Passes Espirituais</li>
+                                <li><i className="bi bi-check-circle-fill"></i> Reuniões Doutrinárias</li>
+                            </ul>
+
+                                    <div className="action-row d-flex align-items-center flex-wrap gap-2">
+
+                                        <a href="#services" className="btn-get-started">
+                                            Ver Serviços
+                                        </a>
+
+                                        <a href="" id="btn-app" className="btn-contact">
+                                            <i className="bi bi-whatsapp" style={{ color: 'green' }}></i>
+                                            <span>Marque uma Visita</span>
+                                        </a>
+
+                                    {/* <button
+                                        type="button"
+                                        className="btn-get-started"
+                                        onClick={() => openmodal(true)}
+                                    >
+                                        <i className="bi bi-camera-video me-2"></i>
+                                        Entrevista
+                                    </button> */}
+
+                                    <CPopover
+                                        visible={popoverVisible}
+                                        onShow={() => setPopoverVisible(true)}
+                                        onHide={() => setPopoverVisible(false)}
+                                        title="Atendimento Virtual"
+                                        content={
+                                            <div className="p-2">
+
+                                                <div className="d-flex gap-4 mb-3">
+
+                                                    <label className="form-check">
+                                                        <input
+                                                            type="radio"
+                                                            className="form-check-input"
+                                                            name="attendanceRole"
+                                                            value="colaborador"
+                                                            checked={role === 'colaborador'}
+                                                            onChange={() => {
+                                                                setRole('colaborador');
+                                                                setCodigoAcesso('');
+                                                                setExibeColaboradores(true);
+                                                            }}
+                                                        />
+                                                        <span className="form-check-label">
+                                                            Colaborador
+                                                        </span>
+                                                    </label>
+
+                                                    <label className="form-check">
+                                                        <input
+                                                            type="radio"
+                                                            className="form-check-input"
+                                                            name="attendanceRole"
+                                                            value="acolhido"
+                                                            checked={role === 'acolhido'}
+                                                            onChange={() => {
+                                                                setRole('acolhido');
+                                                                setExibeColaboradores(false);
+                                                            }}
+                                                        />
+                                                        <span className="form-check-label">
+                                                            Acolhido
+                                                        </span>
+                                                    </label>
+
+                                                </div>
+                                                {role === 'colaborador' && exibeColaboradores && (
+                                                    <div className="mb-3">
+                                                        <label className="form-label">Selecione o colaborador</label>
+
+                                                        {loadingColaboradores ? (
+                                                            <div className="text-center p-2">
+                                                                <CSpinner size="sm" color="primary" />
+                                                                <span className="ms-2">Carregando colaboradores...</span>
+                                                            </div>
+                                                        ) : (
+                                                            <CFormSelect
+                                                                size="sm"
+                                                                value={colaboradorSelecionado}
+                                                                onChange={(e) => {
+                                                                    const id = e.target.value;
+
+                                                                    setColaboradorSelecionado(id);
+                                                                    setAtendimentoSelecionado('');
+
+                                                                    const colaborador = colaboradores.find(
+                                                                        (item) => String(item.col_id_col) === id
+                                                                    );
+
+                                                                    setAtendimentos(colaborador?.col_atendimentos || []);
+                                                                }}
+                                                                options={[
+                                                                    { label: 'Selecione...', value: '' },
+                                                                    ...colaboradores.map((item) => ({
+                                                                        label: item.col_name,
+                                                                        value: String(item.col_id_col)
+                                                                    }))
+                                                                ]}
+                                                            />
+                                                        )}
+                                                        {colaboradorSelecionado && (
+                                                            <div className="mb-3">
+                                                                <label className="form-label">
+                                                                    Selecione o atendimento
+                                                                </label>
+
+                                                                <CFormSelect
+                                                                    size="sm"
+                                                                    value={atendimentoSelecionado}
+                                                                    onChange={(e) => setAtendimentoSelecionado(e.target.value)}
+                                                                    options={[
+                                                                        { label: 'Selecione...', value: '' },
+                                                                        ...atendimentos.map((item) => ({
+                                                                            label: item.ate_nome,
+                                                                            value: String(item.ate_id)
+                                                                        }))
+                                                                    ]}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                </div>
+                                                )}
+                                                {role === 'acolhido' && (
+                                                    <div className="mb-3">
+                                                        <label className="form-label">
+                                                            Código de autorização
+                                                        </label>
+
+                                                        <input
+                                                            type="text"
+                                                            className="form-control"
+                                                            value={codigoAcesso}
+                                                            onChange={(e) => setCodigoAcesso(e.target.value)}
+                                                            placeholder="Informe o código recebido"
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-primary w-100"
+                                                    disabled={
+                                                        (role === 'colaborador' &&
+                                                            (!colaboradorSelecionado || !atendimentoSelecionado)) ||
+                                                        (role === 'acolhido' && !codigoAcesso.trim())
+                                                    }
+                                                    onClick={continuarAtendimento}
+                                                >
+                                                    Continuar
+                                                </button>
+
+                                            </div>
+                                        }
+                                        placement="bottom"
+                                        trigger="click"
+                                    >
+                                        <button
+                                            type="button"
+                                            className="btn-get-started"
+                                        >
+                                            <i className="bi bi-camera-video me-2"></i>
+                                            Entrevista
+                                        </button>
+                                    </CPopover>
+
+                                </div>
+
+                                {/* <VideoModal
+                                    open={openVideo}
+                                    close={() => setOpenVideo(false)}
+                                /> */}
+                       </div>
+                    </div>
+
                 </div>
-                </div>
-
             </div>
-            {/* <!-- End Info Column --> */}
+        </section>
+    );
+};
 
-            </div>
-
-        </div>
-
-    </section>
-  )
-}
-export default SectionHero
+export default SectionHero;

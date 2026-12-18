@@ -54,6 +54,20 @@ class Colaborador extends Model
       ->select('end_id_end','end_id_col','end_rua','end_bairro','end_cep','end_cid','end_est');
       //->makeHidden(['dataini', 'datafim']);
     }
+
+    public function atendimentos_available()
+    {
+        return $this->hasMany(
+            AtendimentoVirtual::class,
+            'ate_id_col',
+            'col_id_col'
+        )
+        ->select('ate_id', 'ate_id_col', 'ate_nome', 'ate_expires_at')
+        ->whereNull('ate_deleted_at')
+        ->where('ate_expires_at', '>', now())
+        ->whereIn('ate_status', ['created', 'started']);
+    }
+
     /*
     protected function getPacPlanosaudeAttribute(){ //--> especilidade
        if( isset($this->pac_id_pla) ){

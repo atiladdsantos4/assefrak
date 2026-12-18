@@ -8,7 +8,7 @@
         "build:prod": "env-cmd -f .env.production vite build && copy .\\public\\.htaccess_dev.txt .\\public\\build\\.htaccess",
         "build:asse": "env-cmd -f .env.assefrak vite build && copy .\\public\\.htaccess_dev.txt .\\public\\build\\.htaccess",
         "build": "vite build",
-        "dev": "env-cmd -f .env.devassefrak vite"
+        "dev": "env-cmd -f .env.devassefrakhttps vite"
     },
     "devDependencies": {
         "@capacitor/cli": "^9.1.1",
@@ -27,6 +27,7 @@
         "@coreui/coreui": "^5.9.0",
         "@coreui/react": "^5.13.0",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
+        "@fortawesome/free-brands-svg-icons": "^7.3.1",
         "@fortawesome/free-solid-svg-icons": "^7.3.1",
         "@fortawesome/react-fontawesome": "^3.5.0",
         "@inertiajs/react": "^3.6.1",

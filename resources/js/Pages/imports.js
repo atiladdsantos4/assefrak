@@ -50,6 +50,7 @@ export { default as InfAssefrak } from './cadastros/InfAssefrak';
 export { default as Mural } from './cadastros/Mural';
 export { default as CategoriaPortifolio } from './cadastros/CategoriaPortifolio';
 export { default as Portifolio } from './cadastros/Portifolio';
+export { default as CriarAtendimento } from './cadastros/CriarAtendimento';
 
 // LISTAGENS
 export { default as ListaAcolhidos } from './listagem/ListaAcolhidos';
@@ -99,7 +100,7 @@ export { default as ListaInfAssefrak } from './listagem/ListaInfAssefrak';
 export { default as ListaMural } from './listagem/ListaMural';
 export { default as ListaCategoriaPortifolio } from './listagem/ListaCategoriaPortifolio';
 export { default as ListaPortifolio } from './listagem/ListaPortifolio';
-
+export { default as AtendimentosAgendados } from './listagem/AtendimentosAgendados';
 // GRÁFICOS
 export { default as GraficoEntrevista } from './graficos/GraficoEntrevista';
 export { default as GraficoTratamento } from './graficos/GraficoTratamento';

@@ -5,7 +5,7 @@
 
     RewriteEngine On
     RewriteBase "/"
-    # RewriteBase "/inertia-assefrak/"
+    #RewriteBase "/inertia-assefrak/"
     # aqui vc define o folder do alias caso seja um virtual host
 
     # Redirect Trailing Slashes If Not A Folder...

@@ -106,7 +106,9 @@ import {
     CategoriaPortifolio,
     ListaCategoriaPortifolio,
     Portifolio,
-    ListaPortifolio
+    ListaPortifolio,
+    CriarAtendimento,
+    AtendimentosAgendados
 } from './imports';
 
 // The Main component receives props passed from the Laravel controller
@@ -117,7 +119,7 @@ const Main = ({ appName }) => {
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
   const [view,setView] = useState(null)
-  const [telaatual,setTelaatual] = useState('Portifolio');
+  const [telaatual,setTelaatual] = useState('CriarAtendimento');
   const [ambiente,setAmbiente] = useState(null);
   const [param,setParam] = useState(null);
   const [paramestado,setParamestado] = useState(null);
@@ -505,6 +507,14 @@ const Main = ({ appName }) => {
 
         case "ListaPortifolio":
             return (<ListaPortifolio tela={setTelaatual} altera={setParam}/>)
+        break;
+
+        case "CriarAtendimento":
+            return (<CriarAtendimento tela={setTelaatual} altera={setParam}/>)
+        break;
+
+        case "AtendimentosAgendados":
+            return (<AtendimentosAgendados tela={setTelaatual} altera={setParam}/>)
         break;
 
      }

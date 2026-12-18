@@ -69,6 +69,8 @@ use App\Http\Controllers\Api\EnderecoController;
 use App\Http\Controllers\Api\CategoriaPortifolioController;
 use App\Http\Controllers\Api\PortifolioController;
 use App\Http\Controllers\Api\AniversarioController;
+use App\Http\Controllers\Api\AtendimentoVirtualController;
+use App\Http\Controllers\WebRTCSignalingController;
 
 
 
@@ -172,4 +174,37 @@ Route::apiResource('mural', MuralController::class)->middleware('auth:sanctum');
 Route::apiResource('categoriaportifolio', CategoriaPortifolioController::class)->middleware('auth:sanctum');
 Route::apiResource('portifolio', PortifolioController::class)->middleware('auth:sanctum');
 Route::apiResource('aniversario', AniversarioController::class)->middleware('auth:sanctum');
+Route::get('atendimento/acolhidos', [AtendimentoVirtualController::class, 'acolhidos'])->middleware('auth:sanctum');
+Route::apiResource('atendimento', AtendimentoVirtualController::class)->middleware('auth:sanctum');
+//sem sanctun
+Route::get('/atendimento/{id}/convite', [
+    AtendimentoVirtualController::class,
+    'convite'
+]);
+Route::get('/atendimento/entrar/{token}', [
+    AtendimentoVirtualController::class,
+    ''
+]);
 
+// Iniciar Video entrevista //
+Route::post('/atendimento/{id}/iniciar', [
+    AtendimentoVirtualController::class,
+    'iniciar'
+]);
+
+
+Route::get('/teste-reverb/{id}', function ($id) {
+    broadcast(new \App\Events\AtendimentoIniciado($id, 'started'));
+
+    return response()->json([
+        'status' => true,
+        'ate_id' => $id,
+        'ate_status' => 'started',
+    ]);
+});
+
+//WebRTCSignal
+Route::post(
+    '/atendimento/{id}/signal',
+    [WebRTCSignalingController::class, 'signal']
+);
