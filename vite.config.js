@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
@@ -7,20 +8,24 @@ import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig({
     base: './',
+
     build: {
-            chunkSizeWarningLimit: 4000,
-            rollupOptions: {
-                output: {
-                    // Set fixed names for entry files, chunks, and general assets
-                    entryFileNames: `assets/[name].[hash].js`,
-                    chunkFileNames: `assets/[name]-chunk.[hash].js`,
-                    assetFileNames: `assets/[name].[hash].[ext]`,
-                }
+        chunkSizeWarningLimit: 4000,
+        rollupOptions: {
+            output: {
+                entryFileNames: `assets/[name].[hash].js`,
+                chunkFileNames: `assets/[name]-chunk.[hash].js`,
+                assetFileNames: `assets/[name].[hash].[ext]`,
             }
+        }
     },
+
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.jsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.jsx'
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
@@ -28,32 +33,43 @@ export default defineConfig({
                 }),
             ],
         }),
+
         react(),
+
         visualizer({
             filename: 'bundle-analysis.html',
-            open: true,
+            open: false,
             gzipSize: true,
             brotliSize: true
-        })
-        
-        //tailwindcss(),
+        }),
+
+        // tailwindcss(),
     ],
+
     server: {
-        cors: true, // This is equivalent to origin: '*'
-        host: '0.0.0.0', //allow all network interfaces
-        //https: true,
-        //host: 'untrumpeted-charmingly-freddy.ngrok-free.dev',
-        allowedHosts: ['untrumpeted-charmingly-freddy.ngrok-free.dev','assefrak-domain.com'],
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        cors: true,
+
+        https: {
+            cert: './certificates/assefrak.pem',
+            key: './certificates/assefrak-key.pem',
+        },
+
+        allowedHosts: [
+            'assefrak-domain.com',
+            'localhost'
+        ],
+
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },
-        hmr:{
-           //port:80,
-           //clientPort:80,
-           host: ['assefrak-domain.com'], //allow listen by this domains
+
+        hmr: {
+            host: 'assefrak-domain.com',
+            protocol: 'wss',
+            clientPort: 5173,
         }
-        // hmr: {
-        //      host: ['jemosistemas-domain.com'], //allow listem by this domains
-        // },
     },
 });

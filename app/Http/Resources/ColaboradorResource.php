@@ -15,10 +15,11 @@ class ColaboradorResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        if( $request->has('listagem') && $request->has('init') ){
+        if( $request->has('atendimento') ){
             $data =  [
-               'col_id_fer' => $this->col_id_fer,
-               'col_descricao' => $this->col_titulo
+               'col_id_col' => $this->col_id_col,
+               'col_name' => $this->col_name,
+               'col_atendimentos' => $this->atendimentos_available ?? null,
             ];
         }  else if( $request->has('listagem') ){
             $data =  [

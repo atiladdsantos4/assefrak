@@ -5,7 +5,7 @@ import {  faCircleExclamation, faFilePowerpoint, faPerson, faSave, faCircleXmark
 
 
 const ModalDelete = (props) => {
-  const {close, open, funcret, texto, id} = props
+  const {close, open, funcret, texto, id, canDeleteAtendimento} = props
   const [visible, setVisible] = useState(false)
   const [textomodal, setTexto] = useState(null)
   const [idexclusao, setIdexclusao] = useState(null)
@@ -16,7 +16,7 @@ const ModalDelete = (props) => {
   },[texto])
 
   const RetFunction = (event) =>{
-     funcret()
+    funcret()
   }
 
   return (

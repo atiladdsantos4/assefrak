@@ -40,8 +40,12 @@ class ColaboradorController extends Controller
               ->whereNull('col_deleted_at')
               ->orderBy('col_name')
               ->get();
-              } else {
-                $result_pal = Colaborador::orderBy('col_name')->get();
+           } else if(isset($all['atendimento'])) {
+                $result_pal = Colaborador::whereHas('atendimentos_available')
+                ->orderBy('col_name')
+                ->get();
+           } else {
+              $result_pal = Colaborador::orderBy('col_name')->get();
            }
            $result = ColaboradorResource::collection($result_pal); //only works for colection
 
