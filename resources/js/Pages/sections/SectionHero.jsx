@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { CPopover, CButton, CFormSelect, CSpinner  } from '@coreui/react';
 import axios from 'axios';
+import ModalExibe from '../componentes/ModalExibe';
 
 
 const SectionHero = (props) => {
@@ -18,6 +19,9 @@ const SectionHero = (props) => {
     const [popoverVisible, setPopoverVisible] = useState(false);
     const [atendimentos, setAtendimentos] = useState([]);
     const [atendimentoSelecionado, setAtendimentoSelecionado] = useState('');
+    const [entrevistaAutorizada, setEntrevistaAutorizada] = useState(false);
+    //modal senha
+    const [openmodalsenha, setOpenmodalsenha] = useState(false);
 
     const theme_dark = import.meta.env.VITE_APP_THEME_DARK;
     const theme_light = import.meta.env.VITE_APP_THEME_LIGHT;
@@ -86,6 +90,15 @@ const SectionHero = (props) => {
    };
 
     return (
+        <>
+        <ModalExibe
+            open={openmodalsenha}
+            close={(e)=>setOpenmodalsenha(false)}
+            onSuccess={() => {
+                setEntrevistaAutorizada(true);
+                setPopoverVisible(true);
+            }}
+        />
         <section id="hero" className="hero section light-background">
 
             <div className="container">
@@ -141,7 +154,7 @@ const SectionHero = (props) => {
                                 <li><i className="bi bi-check-circle-fill"></i> Reuniões Doutrinárias</li>
                             </ul>
 
-                                    <div className="action-row d-flex align-items-center flex-wrap gap-2">
+                                    <div id="idatendimento" className="action-row d-flex align-items-center flex-wrap gap-2">
 
                                         <a href="#services" className="btn-get-started">
                                             Ver Serviços
@@ -312,11 +325,18 @@ const SectionHero = (props) => {
                                             </div>
                                         }
                                         placement="bottom"
-                                        trigger="click"
+                                        trigger="manual"
                                     >
                                         <button
                                             type="button"
                                             className="btn-get-started"
+                                            onClick={() => {
+                                                if (entrevistaAutorizada) {
+                                                    setPopoverVisible(prev => !prev);
+                                                } else {
+                                                    setOpenmodalsenha(true);
+                                                }
+                                            }}
                                         >
                                             <i className="bi bi-camera-video me-2"></i>
                                             Entrevista
@@ -335,6 +355,7 @@ const SectionHero = (props) => {
                 </div>
             </div>
         </section>
+        </>
     );
 };
 

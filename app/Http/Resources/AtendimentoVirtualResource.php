@@ -37,6 +37,9 @@ class AtendimentoVirtualResource extends JsonResource
                 'ate_expires_at' => $this->ate_expires_at != null
                     ? Carbon::parse($this->ate_expires_at)->format('d/m/Y H:i:s')
                     : null,
+                'ate_expires_at_format' => $this->ate_expires_at != null
+                    ? Carbon::parse($this->ate_expires_at)->format('Y/m/d H:i:s')
+                    : null,
                 'ate_started_at' => $this->ate_started_at != null
                     ? Carbon::parse($this->ate_started_at)->format('d/m/Y H:i:s')
                     : null,
@@ -63,6 +66,9 @@ class AtendimentoVirtualResource extends JsonResource
                 'ate_status' => $this->ate_status,
                 'ate_expires_at' => $this->ate_expires_at != null
                     ? Carbon::parse($this->ate_expires_at)->format('d/m/Y H:i:s')
+                    : null,
+                'ate_expires_at_format' => $this->ate_expires_at != null
+                    ? Carbon::parse($this->ate_expires_at)->format('Y/m/d H:i:s')
                     : null,
                 'ate_started_at' => $this->ate_started_at != null
                     ? Carbon::parse($this->ate_started_at)->format('d/m/Y H:i:s')

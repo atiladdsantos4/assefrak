@@ -9,7 +9,7 @@ const ModalExibe = (props) => {
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API;
   const token = import.meta.env.VITE_APP_TOKEN;
 
-  const {close, open,classe} = props
+  const {close, open, classe, onSuccess } = props
   const [senha, setSenha] = useState('')
   const [load, setLoad] = useState('')
   const [show, setShow] = useState(false)
@@ -54,7 +54,8 @@ const ModalExibe = (props) => {
                    setTexto('Autenticação Concluida!!!')
                    setShow(true)
                    setShowclasse('success')
-                   classe('')
+                   classe?.('')
+                   onSuccess?.(true); // Opens the interview popover
                    setTimeout(() => {
                      setShow(false)
                      close()

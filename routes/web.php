@@ -143,4 +143,3 @@ Route::get('/atendimento/{token}', function ($token) {
 })->name('video.atendimento');
 
 
-

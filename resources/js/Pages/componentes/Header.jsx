@@ -87,6 +87,7 @@ const Header = (props) => {
                 <li><a href="#team">Equipe</a></li>
                 <li class="dropdown"><a href="#"><span>Outros</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
                     <ul>
+                    <li><a href="#idatendimento">Atendimentos</a></li>
                     <li><a href="#aniversariantes">Aniversariantes</a></li>
                     <li><a href="#allan">Allan Kardec</a></li>
                     <li><a href="#mural">Mural</a></li>

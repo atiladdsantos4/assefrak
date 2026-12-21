@@ -46,6 +46,7 @@ import {
     faTrash,
     faEye,
     faCopy,
+    faEdit
 } from '@fortawesome/free-solid-svg-icons';
 
 
@@ -412,55 +413,142 @@ const excluirItemBanco = (idexclusao) => {
      window.open(url, '_blank');
  };
 
-  const ItensAcao = ({ id, exclui, loadexclui }) => (
-     <>
+ const EditaRegistro = (event,valor) =>{
+      altera(valor)
+      tela('CriarAtendimento')
+ }
+
+//   const ItensAcao = ({ id, exclui, loadexclui,status }) => (
+//      <>
+//         {loadexclui
+//             ? <CSpinner className="spinner_div" size="sm" />
+
+//             : exclui
+//                 ? <span style={{ color: 'red' }}>Excluído</span>
+
+//                 : <>
+//                     <FontAwesomeIcon
+//                         size="xl"
+//                         title="Visualizar convite"
+//                         onClick={() => VisualizarConvite(id)}
+//                         className="acao-visualizar"
+//                         style={{ cursor: 'pointer', marginRight: '12px' }}
+//                         icon={faEye}
+//                     />
+
+//                     <FontAwesomeIcon
+//                         size="xl"
+//                         title="Copiar convite"
+//                         onClick={() => CopiarConvite(id)}
+//                         className="acao-copiar"
+//                         style={{ cursor: 'pointer', marginRight: '12px' }}
+//                         icon={faCopy}
+//                     />
+
+//                     <FontAwesomeIcon
+//                         size="xl"
+//                         title="Enviar WhatsApp"
+//                         onClick={() => EnviarWhatsApp(id)}
+//                         className="acao-whatsapp"
+//                         style={{ color: '#25D366', cursor: 'pointer', marginRight: '12px' }}
+//                         icon={faWhatsapp}
+//                     />
+
+//                     {status === 'created' && (
+//                         <FontAwesomeIcon
+//                             size="xl"
+//                             title="Excluir"
+//                             onClick={(e) => EditaRegistro(e,id)}
+//                             className="acao-editar"
+//                             style={{cursor: 'pointer' }}
+//                             icon={faEdit}
+//                         />
+//                     )}
+
+//                     <FontAwesomeIcon
+//                         size="xl"
+//                         title="Excluir"
+//                         onClick={() => Delete(id)}
+//                         className="acao-excluir"
+//                         style={{ color: 'red', cursor: 'pointer' }}
+//                         icon={faTrash}
+//                     />
+//                 </>
+//         }
+//     </>
+//   );
+       // Table body
+
+const ItensAcao = ({ id, exclui, loadexclui, status }) => (
+    <>
         {loadexclui
             ? <CSpinner className="spinner_div" size="sm" />
 
             : exclui
                 ? <span style={{ color: 'red' }}>Excluído</span>
 
-                : <>
-                    <FontAwesomeIcon
-                        size="xl"
-                        title="Visualizar convite"
-                        onClick={() => VisualizarConvite(id)}
-                        className="acao-visualizar"
-                        style={{ cursor: 'pointer', marginRight: '12px' }}
-                        icon={faEye}
-                    />
+                : (
+                    <div className="acoes-atendimento">
 
-                    <FontAwesomeIcon
-                        size="xl"
-                        title="Copiar convite"
-                        onClick={() => CopiarConvite(id)}
-                        className="acao-copiar"
-                        style={{ cursor: 'pointer', marginRight: '12px' }}
-                        icon={faCopy}
-                    />
+                        <span className="acao-slot">
+                            <FontAwesomeIcon
+                                size="xl"
+                                title="Visualizar convite"
+                                onClick={() => VisualizarConvite(id)}
+                                className="acao-visualizar"
+                                icon={faEye}
+                            />
+                        </span>
 
-                    <FontAwesomeIcon
-                        size="xl"
-                        title="Enviar WhatsApp"
-                        onClick={() => EnviarWhatsApp(id)}
-                        className="acao-whatsapp"
-                        style={{ color: '#25D366', cursor: 'pointer', marginRight: '12px' }}
-                        icon={faWhatsapp}
-                    />
+                        <span className="acao-slot">
+                            <FontAwesomeIcon
+                                size="xl"
+                                title="Copiar convite"
+                                onClick={() => CopiarConvite(id)}
+                                className="acao-copiar"
+                                icon={faCopy}
+                            />
+                        </span>
 
-                    <FontAwesomeIcon
-                        size="xl"
-                        title="Excluir"
-                        onClick={() => Delete(id)}
-                        className="acao-excluir"
-                        style={{ color: 'red', cursor: 'pointer' }}
-                        icon={faTrash}
-                    />
-                </>
+                        <span className="acao-slot">
+                            <FontAwesomeIcon
+                                size="xl"
+                                title="Enviar WhatsApp"
+                                onClick={() => EnviarWhatsApp(id)}
+                                className="acao-whatsapp"
+                                style={{ color: '#25D366' }}
+                                icon={faWhatsapp}
+                            />
+                        </span>
+
+                        <span className="acao-slot">
+                            {status === 'created' && (
+                                <FontAwesomeIcon
+                                    size="xl"
+                                    title="Editar atendimento"
+                                    onClick={(e) => EditaRegistro(e, id)}
+                                    className="acao-editar"
+                                    icon={faEdit}
+                                />
+                            )}
+                        </span>
+
+                        <span className="acao-slot">
+                            <FontAwesomeIcon
+                                size="xl"
+                                title="Excluir"
+                                onClick={() => Delete(id)}
+                                className="acao-excluir"
+                                style={{ color: 'red' }}
+                                icon={faTrash}
+                            />
+                        </span>
+
+                    </div>
+                )
         }
     </>
-   );    // Table body
-
+);
 
 const CorpoTabela = ({ lista }) => {
     let idx = null;
@@ -517,6 +605,7 @@ const CorpoTabela = ({ lista }) => {
                         id={item.ate_id}
                         exclui={item.ate_exclui}
                         loadexclui={item.ate_loadexclui}
+                        status={item.ate_status}
                     />
                 </CTableDataCell>
             </CTableRow>
