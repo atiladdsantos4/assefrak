@@ -2008,13 +2008,17 @@ Criar folder de apresentação de centro espirita Aseefrak, segue logo, devera d
 .history-play-btn {
     width: 94px;
     height: 94px;
-    background: radial-gradient(#1C059F 50%, rgba(28, 5, 159, 0.4) 52%);
+    background: radial-gradient(
+        #1C059F 50%,
+        rgba(28, 5, 159, 0.4) 52%
+    );
     border: 0;
     border-radius: 50%;
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
+    translate: -50% -50%;
+    transform-origin: center;
     cursor: pointer;
     overflow: visible;
 }
@@ -2036,13 +2040,22 @@ Criar folder de apresentação de centro espirita Aseefrak, segue logo, devera d
 .history-play-btn::before {
     content: "";
     position: absolute;
-    width: 120px;
-    height: 120px;
+    width: calc(100% + 26px);
+    height: calc(100% + 26px);
+    box-sizing: border-box;
     border: 5px solid rgba(28, 5, 159, 0.7);
     border-radius: 50%;
-    top: -15%;
-    left: -15%;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
     animation: pulsate-btn 2s infinite;
+}
+
+@media (max-width: 767px) {
+    .history-play-btn {
+        width: 70px;
+        height: 70px;
+    }
 }
 
 @keyframes pulsate-btn {
@@ -2783,13 +2796,19 @@ Criar folder de apresentação de centro espirita Aseefrak, segue logo, devera d
     color: #DC3545;
 }
 
+.acao-editar {
+    color: #320766;
+}
+
 .acao-visualizar:hover,
 .acao-copiar:hover,
 .acao-whatsapp:hover,
+.acao-editar:hover,
 .acao-excluir:hover {
     transform: scale(1.2);
     opacity: 0.75;
 }
+
 /* Atendimento Status Badges */
 
 .badge-created {
@@ -2811,6 +2830,27 @@ Criar folder de apresentação de centro espirita Aseefrak, segue logo, devera d
     background-color: #b99316;
     color: #fff;
 }
+/* align itens */
+.acoes-atendimento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.acao-slot {
+    width: 22px;
+    min-width: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acoes-atendimento svg {
+    cursor: pointer;
+}
+
 /*atendimento*/
 
 .video-control.participar-active {

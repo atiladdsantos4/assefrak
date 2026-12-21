@@ -510,7 +510,7 @@ const Main = ({ appName }) => {
         break;
 
         case "CriarAtendimento":
-            return (<CriarAtendimento tela={setTelaatual} altera={setParam}/>)
+            return (<CriarAtendimento tela={setTelaatual} param={param}/>)
         break;
 
         case "AtendimentosAgendados":
