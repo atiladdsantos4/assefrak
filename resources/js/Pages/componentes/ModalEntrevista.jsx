@@ -1,4 +1,3 @@
-
 import React, { useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import echo from '../../echo';
@@ -14,8 +13,9 @@ export const ModalEntrevista = (props) => {
     const { open, close, dados, conviteErro } = props;
 
     const tipoParticipante = dados?.tipoParticipante;
-    console.log('PARTICIPANTE:', tipoParticipante);
-    console.log('ATENDIMENTO:', dados?.ate_id);
+    const mostrarDiagnosticos = false;//changes to true to show logs
+    //console.log('PARTICIPANTE:', tipoParticipante);
+    //console.log('ATENDIMENTO:', dados?.ate_id);
 
 
     // Audio monitor
@@ -32,6 +32,8 @@ export const ModalEntrevista = (props) => {
         dados?.ate_status ?? 'created'
     );
     const [participando, setParticipando] = useState(false);
+    const [remoteVideoReady, setRemoteVideoReady] = useState(false);
+    const [webrtcDebug, setWebrtcDebug] = useState([]);
 
 
     const videoRef = useRef(null);
@@ -41,9 +43,20 @@ export const ModalEntrevista = (props) => {
     const peerConnectionRef = useRef(null);
     const candidatosPendentesRef = useRef([]);
 
-    console.log('ROLE:', tipoParticipante);
-    console.log('STATUS:', statusAtendimento);
-    console.log('PARTICIPANDO:', participando);
+    // console.log('ROLE:', tipoParticipante);
+    // console.log('STATUS:', statusAtendimento);
+    // console.log('PARTICIPANDO:', participando);
+
+    const registrarDiagnostico = (mensagem) => {
+    const registro = `${new Date().toLocaleTimeString()} - ${mensagem}`;
+
+        //console.info('[WebRTC]', registro);
+
+        setWebrtcDebug(prev => [
+            ...prev.slice(-9),
+            registro
+        ]);
+    };
 
 
     // AUDIO MONITOR
@@ -87,30 +100,143 @@ export const ModalEntrevista = (props) => {
             return;
         }
 
-        if (tipo === 'offer' && tipoParticipante === 'acolhido') {
+       if (tipo === 'offer' && tipoParticipante === 'acolhido') {
 
-            const peer = criarPeerConnection();
+            registrarDiagnostico(`OFFER RECEIVED: ${sinal?.type}`);
 
-            await peer.setRemoteDescription(
-                new RTCSessionDescription(sinal)
-            );
+            try {
+                const peer = criarPeerConnection();
 
-            // Process candidates received before the offer
-            for (const candidate of candidatosPendentesRef.current) {
-                await peer.addIceCandidate(
-                    new RTCIceCandidate(candidate)
+                registrarDiagnostico('PEER CREATED');
+
+                const sdp = sinal?.sdp;
+
+                if (typeof sdp !== 'string' || !sdp.length) {
+                    throw new Error('Offer SDP is missing or invalid');
+                }
+
+                // Inspect SDP structure
+                const linhasSdp = sdp.split(/\r\n|\n|\r/);
+
+                const totalCRLF = (sdp.match(/\r\n/g) || []).length;
+                const totalLF = (sdp.match(/\n/g) || []).length;
+                const totalCR = (sdp.match(/\r/g) || []).length;
+
+                const apenasLF = totalLF - totalCRLF;
+                const apenasCR = totalCR - totalCRLF;
+
+                const invalidas = linhasSdp
+                    .map((linha, index) => ({ linha, index }))
+                    .filter(({ linha }) =>
+                        linha.length > 0 && !/^[a-z]=/.test(linha)
+                    );
+
+                const linhasMidia = linhasSdp.filter(
+                    linha => linha.startsWith('m=')
                 );
+
+                const codecs = linhasSdp
+                    .filter(linha => linha.startsWith('a=rtpmap:'))
+                    .map(linha => linha.substring(2));
+
+                registrarDiagnostico(`SDP LENGTH: ${sdp.length}`);
+                registrarDiagnostico(`SDP LINES: ${linhasSdp.length}`);
+                registrarDiagnostico(`INVALID LINES: ${invalidas.length}`);
+
+                registrarDiagnostico(
+                    `LINE ENDINGS: CRLF ${totalCRLF}, LF ${apenasLF}, CR ${apenasCR}`
+                );
+
+                registrarDiagnostico(
+                    `FIRST LINE: ${JSON.stringify(linhasSdp[0])}`
+                );
+
+                registrarDiagnostico(
+                    `MEDIA: ${linhasMidia.join(' | ')}`
+                );
+
+                console.log('IPHONE - SDP INSPECTION:', {
+                    type: sinal.type,
+                    length: sdp.length,
+                    totalLines: linhasSdp.length,
+                    invalidLines: invalidas,
+                    lineEndings: {
+                        crlf: totalCRLF,
+                        lfOnly: apenasLF,
+                        crOnly: apenasCR
+                    },
+                    mediaLines: linhasMidia,
+                    codecs
+                });
+
+                // Create the session description separately
+                // Ensure the SDP ends with CRLF
+                const sdpFinal = sdp.endsWith('\r\n')
+                    ? sdp
+                    : `${sdp}\r\n`;
+
+                registrarDiagnostico(
+                    `SDP FINAL CRLF: ${sdpFinal.endsWith('\r\n')}`
+                );
+
+                registrarDiagnostico('SETTING REMOTE DESCRIPTION');
+
+                await peer.setRemoteDescription({
+                    type: sinal.type,
+                    sdp: sdpFinal
+                });
+
+                registrarDiagnostico(
+                    `REMOTE DESCRIPTION SET: ${peer.signalingState}`
+                );
+
+
+                // Process pending candidates
+                const totalCandidatos = candidatosPendentesRef.current.length;
+
+                registrarDiagnostico(
+                    `PROCESSING ${totalCandidatos} PENDING CANDIDATES`
+                );
+
+                for (const candidate of candidatosPendentesRef.current) {
+                    await peer.addIceCandidate(
+                        new RTCIceCandidate(candidate)
+                    );
+                }
+
+                candidatosPendentesRef.current = [];
+
+                registrarDiagnostico('PENDING CANDIDATES PROCESSED');
+
+                // Create answer
+                const answer = await peer.createAnswer();
+
+                registrarDiagnostico(`ANSWER CREATED: ${answer.type}`);
+
+                await peer.setLocalDescription(answer);
+
+                registrarDiagnostico(
+                    `LOCAL DESCRIPTION SET: ${peer.signalingState}`
+                );
+
+                await enviarSinalWebRTC('answer', answer);
+
+                registrarDiagnostico('ANSWER SEND FUNCTION RETURNED');
+
+            } catch (error) {
+
+                registrarDiagnostico(
+                    `ERROR: ${error.name}: ${error.message}`
+                );
+
+                console.error('IPHONE - OFFER PROCESSING FAILED:', error);
+
+                throw error;
             }
 
-            candidatosPendentesRef.current = [];
-
-            const answer = await peer.createAnswer();
-            await peer.setLocalDescription(answer);
-
-            await enviarSinalWebRTC('answer', answer);
-
             return;
-        }
+       }
+
 
         if (tipo === 'answer' && tipoParticipante === 'colaborador') {
 
@@ -237,12 +363,32 @@ export const ModalEntrevista = (props) => {
 
                 console.log('WEBRTC - SIGNAL RECEIVED:', event);
 
+                const participanteSinal = event.dados?.tipoParticipante;
+
+                // Avoid flooding the diagnostic panel with ICE candidates
+                if (event.tipo !== 'candidate') {
+                    registrarDiagnostico(
+                        `SIGNAL RECEIVED: ${event.tipo} FROM ${participanteSinal ?? 'unknown'}`
+                    );
+                }
+
                 // Ignore signals sent by this participant
-                if (event.dados?.tipoParticipante === tipoParticipante) {
+                if (participanteSinal === tipoParticipante) {
                     return;
                 }
 
-                processarSinalWebRTC(event).catch(console.error);
+                //registrarDiagnostico(`PROCESSING SIGNAL: ${event.tipo}`);
+                if (event.tipo !== 'candidate') {
+                    registrarDiagnostico(`PROCESSING SIGNAL: ${event.tipo}`);
+                }
+
+                processarSinalWebRTC(event).catch(error => {
+                    registrarDiagnostico(
+                        `SIGNAL HANDLER ERROR: ${error.name}: ${error.message}`
+                    );
+
+                    console.error('WEBRTC SIGNAL ERROR:', error);
+                });
 
             });
 
@@ -317,6 +463,7 @@ export const ModalEntrevista = (props) => {
         setMicActive(false);
         setCameraActive(false);
         setParticipando(false);
+        setRemoteVideoReady(false);
     };
     // MICROPHONE
     const toggleMicrophone = async () => {
@@ -456,52 +603,108 @@ export const ModalEntrevista = (props) => {
 
     const criarPeerConnection = () => {
 
-    const peer = new RTCPeerConnection({
-        iceServers: [
-            {
-                urls: 'stun:stun.l.google.com:19302'
-            }
-        ]
-    });
-
-    peerConnectionRef.current = peer;
-
-    // Local audio and video tracks
-    streamRef.current?.getTracks().forEach(track => {
-        peer.addTrack(track, streamRef.current);
-    });
-
-    // Receive remote audio and video
-    peer.ontrack = (event) => {
-        console.log('REMOTE TRACK:', {
-            kind: event.track.kind,
-            enabled: event.track.enabled,
-            muted: event.track.muted,
-            readyState: event.track.readyState
+        const peer = new RTCPeerConnection({
+            iceServers: [
+                {
+                    urls: 'stun:stun.l.google.com:19302'
+                }
+            ]
         });
 
-        if (!remoteStreamRef.current) {
-            remoteStreamRef.current = new MediaStream();
-        }
+        peerConnectionRef.current = peer;
 
-        const remoteStream = remoteStreamRef.current;
+        // WEBRTC DIAGNOSTICS
+        peer.oniceconnectionstatechange = () => {
+            console.log('ICE STATE:', peer.iceConnectionState);
+        };
 
-        if (!remoteStream.getTracks().some(
-            track => track.id === event.track.id
-        )) {
-            remoteStream.addTrack(event.track);
-        }
+        peer.onconnectionstatechange = () => {
+            console.log('PEER STATE:', peer.connectionState);
+        };
 
-        if (remoteVideoRef.current) {
-            remoteVideoRef.current.srcObject = remoteStream;
-            remoteVideoRef.current.play().catch(error => {
-                console.error('REMOTE PLAYBACK ERROR:', error);
+        peer.onsignalingstatechange = () => {
+            console.log('SIGNAL STATE:', peer.signalingState);
+        };
+
+        peer.onicecandidateerror = (event) => {
+            console.error('ICE CANDIDATE ERROR:', {
+                url: event.url,
+                errorCode: event.errorCode,
+                errorText: event.errorText
             });
-        }
-    };
+        };
 
-    // Send ICE candidates through Laravel/Reverb
-    peer.onicecandidate = (event) => {
+        // LOCAL AUDIO AND VIDEO TRACKS
+        streamRef.current?.getTracks().forEach(track => {
+            peer.addTrack(track, streamRef.current);
+        });
+
+        // RECEIVE REMOTE AUDIO AND VIDEO
+        peer.ontrack = (event) => {
+
+            console.log('REMOTE TRACK:', {
+                kind: event.track.kind,
+                enabled: event.track.enabled,
+                muted: event.track.muted,
+                readyState: event.track.readyState
+            });
+
+            if (!remoteStreamRef.current) {
+                remoteStreamRef.current = new MediaStream();
+            }
+
+            const remoteStream = remoteStreamRef.current;
+
+            if (!remoteStream.getTracks().some(
+                track => track.id === event.track.id
+            )) {
+                remoteStream.addTrack(event.track);
+            }
+
+            // MONITOR REMOTE VIDEO
+            if (event.track.kind === 'video') {
+
+                event.track.onunmute = () => {
+                    console.log('REMOTE VIDEO UNMUTED');
+                    setRemoteVideoReady(true);
+                };
+
+                event.track.onmute = () => {
+                    console.log('REMOTE VIDEO MUTED');
+                    setRemoteVideoReady(false);
+                };
+
+                event.track.onended = () => {
+                    console.log('REMOTE VIDEO ENDED');
+                    setRemoteVideoReady(false);
+                };
+
+                if (
+                    !event.track.muted &&
+                    event.track.readyState === 'live'
+                ) {
+                    setRemoteVideoReady(true);
+                }
+            }
+
+            // ATTACH REMOTE STREAM
+            if (remoteVideoRef.current) {
+
+                remoteVideoRef.current.srcObject = remoteStream;
+
+                remoteVideoRef.current.play()
+                    .then(() => {
+                        console.log('REMOTE VIDEO PLAYING');
+                    })
+                    .catch(error => {
+                        console.error('REMOTE PLAYBACK ERROR:', error);
+                    });
+            }
+        };
+
+        // SEND ICE CANDIDATES THROUGH LARAVEL / REVERB
+        peer.onicecandidate = (event) => {
+
             if (event.candidate) {
                 enviarSinalWebRTC(
                     'candidate',
@@ -512,7 +715,6 @@ export const ModalEntrevista = (props) => {
 
         return peer;
     };
-
     // PARTICIPATE IN ATTENDANCE
     const participarAtendimento = async () => {
         try {
@@ -625,9 +827,18 @@ export const ModalEntrevista = (props) => {
                             ref={remoteVideoRef}
                             autoPlay
                             playsInline
+                            onPlaying={() => {
+                                console.log('REMOTE VIDEO PLAYING');
+                                setRemoteVideoReady(true);
+                            }}
+                            onWaiting={() => {
+                                console.log('REMOTE VIDEO WAITING');
+                            }}
+                            onEmptied={() => {
+                                setRemoteVideoReady(false);
+                            }}
                         />
-
-                        {!remoteStreamRef.current?.getVideoTracks().length && (
+                        {!remoteVideoReady && (
                             <>
                                 <i className="bi bi-person-circle"></i>
                                 <h5>
@@ -771,6 +982,34 @@ export const ModalEntrevista = (props) => {
                     <p className="text-danger text-center mt-3">
                         {mediaError}
                     </p>
+                )}
+
+                {mostrarDiagnosticos && tipoParticipante === 'acolhido' && (
+                    <div
+                        className="mt-3 p-3 rounded"
+                        style={{
+                            backgroundColor: '#171717',
+                            color: '#ffffff',
+                            maxHeight: '180px',
+                            overflowY: 'auto',
+                            fontSize: '12px'
+                        }}
+                    >
+                        <div className="fw-bold mb-2">
+                            <i className="bi bi-bug me-2"></i>
+                            WebRTC Diagnostics
+                        </div>
+
+                        {webrtcDebug.length === 0 ? (
+                            <div>Waiting for WebRTC offer...</div>
+                        ) : (
+                            webrtcDebug.map((message, index) => (
+                                <div key={index} className="mb-1">
+                                    {message}
+                                </div>
+                            ))
+                        )}
+                    </div>
                 )}
 
             </CModalBody>
