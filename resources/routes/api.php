@@ -176,11 +176,13 @@ Route::apiResource('portifolio', PortifolioController::class)->middleware('auth:
 Route::apiResource('aniversario', AniversarioController::class)->middleware('auth:sanctum');
 Route::get('atendimento/acolhidos', [AtendimentoVirtualController::class, 'acolhidos'])->middleware('auth:sanctum');
 Route::apiResource('atendimento', AtendimentoVirtualController::class)->middleware('auth:sanctum');
+
 //sem sanctun
 Route::get('/atendimento/{id}/convite', [
     AtendimentoVirtualController::class,
     'convite'
 ]);
+
 Route::get('/atendimento/entrar/{token}', [
     AtendimentoVirtualController::class,
     ''
@@ -191,6 +193,19 @@ Route::post('/atendimento/{id}/iniciar', [
     AtendimentoVirtualController::class,
     'iniciar'
 ]);
+
+// Finalizar Video entrevista //
+Route::post('/atendimento/{id}/finalizar', [
+    AtendimentoVirtualController::class,
+    'finalizar'
+]);
+
+
+//WebRTCSignal
+Route::post(
+    '/atendimento/{id}/signal',
+    [WebRTCSignalingController::class, 'signal']
+);
 
 
 Route::get('/teste-reverb/{id}', function ($id) {
@@ -203,8 +218,3 @@ Route::get('/teste-reverb/{id}', function ($id) {
     ]);
 });
 
-//WebRTCSignal
-Route::post(
-    '/atendimento/{id}/signal',
-    [WebRTCSignalingController::class, 'signal']
-);

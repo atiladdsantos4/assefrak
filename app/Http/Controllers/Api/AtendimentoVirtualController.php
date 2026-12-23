@@ -281,6 +281,56 @@ class AtendimentoVirtualController extends Controller
             'ate_status' => 'started'
         ], 200);
    }
+
+   public function finalizar(string $id)
+   {
+        $atendimento = AtendimentoVirtual::where('ate_id', $id)
+            ->whereNull('ate_deleted_at')
+            ->first();
+
+        if (!$atendimento) {
+            return response()->json([
+                'status' => false,
+                'mensagem' => 'Atendimento não encontrado.'
+            ], 404);
+        }
+
+        if ($atendimento->ate_status !== 'started') {
+            return response()->json([
+                'status' => false,
+                'mensagem' => 'Este atendimento não pode ser finalizado.',
+                'ate_status' => $atendimento->ate_status
+            ], 422);
+        }
+
+        $agora = now();
+
+        $updated = AtendimentoVirtual::where('ate_id', $id)
+            ->where('ate_status', 'started')
+            ->whereNull('ate_deleted_at')
+            ->update([
+                'ate_status' => 'finished',
+                'ate_finished_at' => $agora,
+                'ate_updated_at' => $agora,
+            ]);
+
+        if (!$updated) {
+            return response()->json([
+                'status' => false,
+                'mensagem' => 'O atendimento já foi finalizado ou alterado.'
+            ], 422);
+        }
+
+        broadcast(new \App\Events\AtendimentoFinalizado($id, 'finished'));
+
+        return response()->json([
+            'status' => true,
+            'mensagem' => 'Atendimento finalizado com sucesso!',
+            'ate_id' => $id,
+            'ate_status' => 'finished'
+        ], 200);
+    }
+
    /**
      * Update the specified resource in storage.
      */

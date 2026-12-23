@@ -50,7 +50,7 @@ export const ModalEntrevista = (props) => {
     const registrarDiagnostico = (mensagem) => {
     const registro = `${new Date().toLocaleTimeString()} - ${mensagem}`;
 
-        //console.info('[WebRTC]', registro);
+        console.info('[WebRTC]', registro);
 
         setWebrtcDebug(prev => [
             ...prev.slice(-9),
@@ -347,7 +347,44 @@ export const ModalEntrevista = (props) => {
             );
         }
     };
+
+    // FINISH ATTENDANCE
+    const finalizarAtendimento = async () => {
+
+        if (tipoParticipante !== 'colaborador') {
+            return;
+        }
+
+        const confirmar = window.confirm(
+            'Deseja realmente encerrar este atendimento?'
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const response = await axios.post(
+                `/api/atendimento/${dados.ate_id}/finalizar`
+            );
+
+            console.log('ATENDIMENTO FINALIZADO:', response.data);
+
+        } catch (error) {
+            console.error(
+                'ERRO AO FINALIZAR ATENDIMENTO:',
+                error.response?.data || error
+            );
+
+            setMediaError(
+                error.response?.data?.mensagem ||
+                'Não foi possível finalizar o atendimento.'
+            );
+        }
+    };
+
     // REVERB - ATTENDANCE SYNCHRONIZATION
+        // REVERB - ATTENDANCE SYNCHRONIZATION
     useEffect(() => {
 
         if (!open || !dados?.ate_id || dados?.conviteErro) return;
@@ -359,25 +396,36 @@ export const ModalEntrevista = (props) => {
                 console.log('REVERB - ATENDIMENTO INICIADO:', event);
                 setStatusAtendimento(event.ate_status);
             })
-            .listen('.WebRTCSignal', (event) => {
+            .listen('.AtendimentoFinalizado', (event) => {
 
-                console.log('WEBRTC - SIGNAL RECEIVED:', event);
+                if (String(event.ate_id) !== String(dados?.ate_id)) {
+                    return;
+                }
+
+                registrarDiagnostico(
+                    `ATTENDANCE FINISHED: ${event.ate_status}`
+                );
+
+                setStatusAtendimento(event.ate_status);
+
+                stopMedia();
+
+                close(false);
+            })
+            .listen('.WebRTCSignal', (event) => {
 
                 const participanteSinal = event.dados?.tipoParticipante;
 
-                // Avoid flooding the diagnostic panel with ICE candidates
                 if (event.tipo !== 'candidate') {
                     registrarDiagnostico(
                         `SIGNAL RECEIVED: ${event.tipo} FROM ${participanteSinal ?? 'unknown'}`
                     );
                 }
 
-                // Ignore signals sent by this participant
                 if (participanteSinal === tipoParticipante) {
                     return;
                 }
 
-                //registrarDiagnostico(`PROCESSING SIGNAL: ${event.tipo}`);
                 if (event.tipo !== 'candidate') {
                     registrarDiagnostico(`PROCESSING SIGNAL: ${event.tipo}`);
                 }
@@ -967,13 +1015,21 @@ export const ModalEntrevista = (props) => {
                     <button
                         type="button"
                         className="video-control video-end"
-                        onClick={() => {
-                            stopMedia();
-                            close(false);
-                        }}
+                        onClick={
+                            tipoParticipante === 'colaborador'
+                                ? finalizarAtendimento
+                                : () => {
+                                    stopMedia();
+                                    close(false);
+                                }
+                        }
                     >
                         <i className="bi bi-telephone-x-fill"></i>
-                        <span>Encerrar</span>
+                        <span>
+                            {tipoParticipante === 'colaborador'
+                                ? 'Encerrar atendimento'
+                                : 'Sair da chamada'}
+                        </span>
                     </button>
 
                 </div>
