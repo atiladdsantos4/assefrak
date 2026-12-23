@@ -282,20 +282,8 @@ class AtendimentoVirtualController extends Controller
         ], 200);
    }
 
-   public function finalizar(Request $request, string $id)
-    {
-        $validated = $request->validate([
-            'tipoParticipante' => 'required|in:acolhido,colaborador',
-        ]);
-
-        // Only the collaborator can officially finalize attendance
-        if ($validated['tipoParticipante'] !== 'colaborador') {
-            return response()->json([
-                'status' => false,
-                'mensagem' => 'Somente o colaborador pode finalizar o atendimento.',
-            ], 403);
-        }
-
+   public function finalizar(string $id)
+   {
         $atendimento = AtendimentoVirtual::where('ate_id', $id)
             ->whereNull('ate_deleted_at')
             ->first();
@@ -303,7 +291,7 @@ class AtendimentoVirtualController extends Controller
         if (!$atendimento) {
             return response()->json([
                 'status' => false,
-                'mensagem' => 'Atendimento não encontrado.',
+                'mensagem' => 'Atendimento não encontrado.'
             ], 404);
         }
 
@@ -311,7 +299,7 @@ class AtendimentoVirtualController extends Controller
             return response()->json([
                 'status' => false,
                 'mensagem' => 'Este atendimento não pode ser finalizado.',
-                'ate_status' => $atendimento->ate_status,
+                'ate_status' => $atendimento->ate_status
             ], 422);
         }
 
@@ -329,20 +317,20 @@ class AtendimentoVirtualController extends Controller
         if (!$updated) {
             return response()->json([
                 'status' => false,
-                'mensagem' => 'O atendimento já foi finalizado ou alterado.',
+                'mensagem' => 'O atendimento já foi finalizado ou alterado.'
             ], 422);
         }
 
-        // Notify both participants through Reverb
         broadcast(new \App\Events\AtendimentoFinalizado($id, 'finished'));
 
         return response()->json([
             'status' => true,
             'mensagem' => 'Atendimento finalizado com sucesso!',
             'ate_id' => $id,
-            'ate_status' => 'finished',
+            'ate_status' => 'finished'
         ], 200);
     }
+
    /**
      * Update the specified resource in storage.
      */

@@ -192,6 +192,11 @@ Route::post('/atendimento/{id}/iniciar', [
     'iniciar'
 ]);
 
+// Finalizar Video entrevista //
+Route::post('/atendimento/{id}/finalizar', [
+    AtendimentoVirtualController::class,
+    'finalizar'
+]);
 
 Route::get('/teste-reverb/{id}', function ($id) {
     broadcast(new \App\Events\AtendimentoIniciado($id, 'started'));
