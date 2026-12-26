@@ -23,4 +23,14 @@ echo.channel('portfolio')
         console.log('Portfolio deleted:', event.portfolioId);
     });
 
+echo.channel('atendimentos')
+    .listen('.AtendimentoCriado', (event) => {
+        console.log('Novo atendimento:', event.ate_id);
+    })
+    .listen('.AtendimentoAtualizado', (event) => {
+        console.log('Atendimento Atualizado:', event.ate_id);
+    });
+
+
 export default echo;
+
