@@ -10,6 +10,8 @@ use App\Models\AtendimentoVirtual;
 use App\Http\Resources\AtendimentoVirtualResource;
 use App\Models\Acolhido;
 use Illuminate\Support\Facades\Crypt;
+use App\Events\AtendimentoCriado;
+use App\Events\AtendimentoAtualizado;
 
 class AtendimentoVirtualController extends Controller
 {
@@ -99,6 +101,11 @@ class AtendimentoVirtualController extends Controller
         $atendimento->ate_updated_at = date("Y-m-d H:i:s");
 
         $atendimento->save();
+
+        AtendimentoCriado::dispatch(
+           $atendimento->ate_id,
+           $atendimento->ate_status
+        );
 
         $ate = new AtendimentoVirtualResource($atendimento);
 
@@ -344,7 +351,7 @@ class AtendimentoVirtualController extends Controller
             'ate_nome' => 'sometimes|required|string|max:255',
             'ate_telefone' => 'sometimes|required|string|max:30',
             'ate_status' => 'sometimes|required|string|max:30',
-            'ate_expires_at' => 'nullable|date',
+            'ate_expires_at' => 'sometimes|required|date|after:now',
         ]);
 
         if ($validator->fails()) {
@@ -365,6 +372,12 @@ class AtendimentoVirtualController extends Controller
         $atendimento->ate_updated_at = date("Y-m-d H:i:s");
 
         $atendimento->save();
+
+        // Broadcast notification
+        AtendimentoAtualizado::dispatch(
+            $atendimento->ate_id,
+            $atendimento->ate_status
+        );
 
         $ate = new AtendimentoVirtualResource($atendimento);
 

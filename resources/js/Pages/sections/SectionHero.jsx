@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CPopover, CButton, CFormSelect, CSpinner  } from '@coreui/react';
 import axios from 'axios';
 import ModalExibe from '../componentes/ModalExibe';
+import echo from '../../echo';
 
 
 const SectionHero = (props) => {
@@ -73,6 +74,24 @@ const SectionHero = (props) => {
                 setLoadingColaboradores(false);
             });
     }, [exibeColaboradores, loadColaboradores]);
+
+   useEffect(() => {
+        const channel = echo.channel('atendimentos');
+
+        channel.listen('.AtendimentoCriado', (event) => {
+            console.log('Novo atendimento:', event.ate_id);
+            setLoadColaboradores(false);
+        });
+
+        channel.listen('.AtendimentoAtualizado', (event) => {
+            console.log('Atendimento atualizado:', event.ate_id);
+            setLoadColaboradores(false);
+        });
+
+        return () => {
+            echo.leaveChannel('atendimentos');
+        };
+    }, []);
 
     const continuarAtendimento = () => {
         if (role === 'colaborador') {
