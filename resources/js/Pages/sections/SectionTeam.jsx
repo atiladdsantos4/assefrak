@@ -29,28 +29,51 @@ const SectionTeam = ({ appName }) => {
     {nome:'Lecilda Araújo', ocupacao:'Palestrante', image:imagem+'person/lecilda.png'}
   ]
 
-  useEffect(() => {
-     document.documentElement.setAttribute('data-coreui-theme', theme_light);
-     axios.get(`${endpoint}/colaborador?listagem=S`,{
-             headers: {
-                 Accept: 'application/json',
-                 'Content-Type': 'multipart/form-data',
-                 Authorization: 'Bearer ' + token, //--> Dentro do Env <--//
-             },
-    })
-    .then((result) => {
-        let listax = result.data.data.sort((a,b)=>a.col_name > b.col_name)
-        let objmeta =  null
-        listax.map((item,index)=>{
-           objmeta = JSON.parse(item.col_imagem)
-           item.imagem= objmeta["meta"][0].path //--> cria em tempo de execução <--//
-           //console.log('sequencia:'+objmeta["meta"][0].id + 'path:' + objmeta["meta"][0].path)
-        })
-        setListaequipe(listax)
-    })
-    let vetor = lista.sort((a,b)=>a.nome > b.nome)
-  },[])
+    useEffect(() => {
+        document.documentElement.setAttribute('data-coreui-theme', theme_light);
 
+        axios.get(`${endpoint}/colaborador?listagem=S`, {
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'multipart/form-data',
+                Authorization: 'Bearer ' + token,
+            },
+        })
+        .then((result) => {
+
+            let listax = result.data.data.sort((a, b) =>
+                a.col_name.localeCompare(b.col_name)
+            );
+
+            listax = listax.map((item) => {
+
+                let objmeta = null;
+
+                try {
+                    objmeta = item.col_imagem
+                        ? JSON.parse(item.col_imagem)
+                        : null;
+                } catch (error) {
+                    objmeta = null;
+                }
+
+                const imagem = objmeta?.meta?.[0]?.path;
+
+                item.imagem = imagem || (
+                    item.col_sexo === 'F'
+                        ? 'equipe/avatar-feminino.png'
+                        : item.col_sexo === 'M'
+                            ? 'equipe/avatar-masculino.png'
+                            : 'equipe/avatar-padrao.png'
+                );
+
+                return item;
+            });
+
+            setListaequipe(listax);
+        });
+
+    }, []);
 
   return (
    <section id="team" class="team section">

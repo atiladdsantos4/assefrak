@@ -1,3 +1,4 @@
+
 import { createInertiaApp, router } from '@inertiajs/react'
 import { createRoot } from 'react-dom/client'
 import './echo'
@@ -19,12 +20,21 @@ router.on('before', (event) => {
     }
 })
 
+// Initialize Inertia with lazy-loaded pages
+const pages = import.meta.glob('./Pages/**/*.jsx')
+
 createInertiaApp({
-  resolve: name => {
-    const pages = import.meta.glob('./Pages/**/*.jsx', { eager: true })
-    return pages[`./Pages/${name}.jsx`]
-  },
-  setup({ el, App, props }) {
-    createRoot(el).render(<App {...props} />)
-  },
+    resolve: name => {
+        const page = pages[`./Pages/${name}.jsx`]
+
+        if (!page) {
+            throw new Error(`Page not found: ${name}`)
+        }
+
+        return page()
+    },
+
+    setup({ el, App, props }) {
+        createRoot(el).render(<App {...props} />)
+    },
 })
