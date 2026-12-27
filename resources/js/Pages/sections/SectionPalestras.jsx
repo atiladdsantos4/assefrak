@@ -3,6 +3,7 @@ import axios from 'axios';
 import { CPlaceholder,CBadge, CSpinner,CPagination,CPaginationItem } from '@coreui/react'
 import ModalEventos from '../componentes/ModalEventos';
 import ModalPalestra from '../componentes/ModalPalestra';
+import echo from '../../echo';
 
 
 // The Main component receives props passed from the Laravel controller
@@ -29,6 +30,8 @@ const SectionPalestras = (props) => {
   const [loadpage,setLoadpage] = useState([])
   const [loadcal,setLoadcal] = useState(false)
   const [loadlista,setLoadlista] = useState(false)
+  const [novapalestra,setNovapalestra] = useState(false)
+
   const [open,setOpen] = useState(false)
   const style_calendar = {color:'white', backgroundColor:'rgb(104, 149, 193)',border:'1px solid white'}
   const style_calendar_r = {color:'white',backgroundColor:'rgb(104, 149, 193)',border:'1px solid white',borderRadius:'0px 8px 8px 0px'}
@@ -45,9 +48,27 @@ const SectionPalestras = (props) => {
 //   const targetRef = useRef(null);
 //   const [hasReached, setHasReached] = useState(false);
 
+
+  //listener
+  useEffect(() => {
+        const channel = echo.channel('palestra');
+
+        channel.listen('.PalestraCriada', (event) => {
+            console.log('Nova palestra:', event.palestraId);
+            setNovapalestra(prev => !prev);
+        });
+
+
+        return () => {
+            echo.leaveChannel('palestras');
+        };
+  }, []);
+
   const closeModal = () =>{
      setOpen(false)
   }
+
+
 
   const scrollToId = (id) => {
        const element = document.getElementById(id);
@@ -200,7 +221,7 @@ const SectionPalestras = (props) => {
         }
         fetchData()
     }
-  },[estado])//garante carrgera somente se clicar no link
+  },[estado,novapalestra])//garante carrgera somente se clicar no link
 
   const pesquisarGrid = (event) => {
      console.log(listafiltro)

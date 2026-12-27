@@ -12,6 +12,7 @@ use App\Http\Resources\PalestraResource;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Events\PalestraCriada;
 
 class PalestraController extends Controller
 {
@@ -123,6 +124,11 @@ class PalestraController extends Controller
         }
 
         $Palestra = Palestra::create($input);
+
+        // Broadcast notification
+        PalestraCriada::dispatch(
+            $Palestra->pal_id_pal,
+        );
 
         $ale = new PalestraResource(Palestra::findOrFail($Palestra->pal_id_pal));
 
