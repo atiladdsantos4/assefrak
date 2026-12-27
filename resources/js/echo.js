@@ -31,6 +31,10 @@ echo.channel('atendimentos')
         console.log('Atendimento Atualizado:', event.ate_id);
     });
 
+echo.channel('palestra')
+    .listen('.PalestraCriada', (event) => {
+        console.log('Nova palestra:', event.palestraId);
+    });
 
 export default echo;
 

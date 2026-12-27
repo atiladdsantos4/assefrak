@@ -1,1 +1,0 @@
-import"./rolldown-runtime-chunk.B0Z9INg1.js";import{i as e,t}from"./app.CciGy1XI.js";e();var n=t();function r({token:e}){return(0,n.jsxs)(`div`,{children:[(0,n.jsx)(`h1`,{children:`Atendimento Virtual ASSEFRAK`}),(0,n.jsxs)(`p`,{children:[`Token: `,e]})]})}export{r as default};
