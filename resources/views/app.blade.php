@@ -39,7 +39,11 @@
     * License: https://bootstrapmade.com/license/
     ======================================================== -->
     @viteReactRefresh
-    @vite('resources/js/app.jsx')
+        @if (app()->environment('local'))
+            @vite('resources/js/app.jsx', 'build-dev')
+        @else
+            @vite('resources/js/app.jsx')
+        @endif
     @inertiaHead
   </head>
   <body>

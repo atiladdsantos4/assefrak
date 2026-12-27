@@ -7,6 +7,9 @@ const ModalProgramacao = (props) => {
 
   const { open, close, imagem } = props
   const [visible, setVisible] = useState(false)
+  const folder = new Date() <= new Date('2027-01-05')
+    ? 'pausa.png'
+    : 'programacao.jpeg';
   return (
     <>
       <CModal
@@ -19,7 +22,7 @@ const ModalProgramacao = (props) => {
         </CModalHeader>
         <CModalBody>
             <div class="container" data-aos="fade-up" data-aos-delay="100">
-                 <img src={imagem+'programacao.jpeg'} style={{borderRadius:'15px'}} class="img-fluid" alt="" loading="lazy"></img>
+                 <img src={imagem+folder} style={{borderRadius:'15px'}} class="img-fluid" alt="" loading="lazy"></img>
                 <div id="programacao" class="about-wrapper mt-5">
                     {/* <div class="info-panel" data-aos="fade-up" data-aos-delay="300">
                         <div class="panel-header">

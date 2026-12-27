@@ -64,10 +64,6 @@ const Main = ( props) => {
   const targetCurRef = useRef(null);
   const targetLivRef = useRef(null);
   const targetPortRef = useRef(null);
-  const [hasReached, setHasReached] = useState(false);
-  const [hasPalReached, setHasPalReached] = useState(false);
-  const [hasCurReached, setHasCurReached] = useState(false);
-  const [hasLivReached, setHasLivReached] = useState(false);
   const [hasPortReached, setHasPortReached] = useState(false);
   //modal livro
   const [livro,setLivro] = useState('')
@@ -111,11 +107,11 @@ useEffect(() => {
     setModal(true);
 
     const targets = [
-        { ref: targetRef, set: setEstevento, reached: setHasReached, name: 'evento' },
-        { ref: targetPalRef, set: setEstpalestra, reached: setHasPalReached, name: 'palestra' },
-        { ref: targetCurRef, set: setEstcurso, reached: setHasCurReached, name: 'curso' },
-        { ref: targetLivRef, set: setEstlivro, reached: setHasLivReached, name: 'livro' },
-        { ref: targetPortRef,set: setEstportifolio, reached: setHasPortReached, name: 'portfolio' }
+        { ref: targetRef, set: setEstevento, name: 'evento' },
+        { ref: targetPalRef, set: setEstpalestra, name: 'palestra' },
+        { ref: targetCurRef, set: setEstcurso, name: 'curso' },
+        { ref: targetLivRef, set: setEstlivro, name: 'livro' },
+        { ref: targetPortRef, set: setEstportifolio, reached: setHasPortReached, name: 'portfolio'}
     ];
 
     const observer = new IntersectionObserver(
@@ -125,11 +121,8 @@ useEffect(() => {
                     const target = targets.find(item => item.ref.current === entry.target);
 
                     if (target) {
-                        target.reached(true);
-
-                        if (target.set) {
-                            target.set(false);
-                        }
+                        target.reached?.(true);
+                        target.set(false);
 
                         observer.unobserve(entry.target);
 
@@ -188,16 +181,16 @@ useEffect(() => {
                 {/* <!-- /Services Section --> */}
                 {/* <!-- Why Us Section --> */}
                 <SectionCarrosel/>
-                <div ref={targetPalRef} style={{ background: hasPalReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div ref={targetPalRef} style={{ height: '1px' }}></div>
                 <SectionPalestras estado={estpalestra}/>
                 <SectionWhyUs/>
                 {/* <!-- /Why Us Section --> */}
                 {/* <!-- Portfolio Section --> */}
-                <div ref={targetRef} style={{ background: hasReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div ref={targetRef} style={{ height: '1px' }}></div>
                 <SectionEventos estado={estevento}/>
-                <div ref={targetPortRef} style={{ background: hasPortReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div ref={targetPortRef} style={{ height: '1px' }}></div>
                 <div id="portfolio">
-                    {hasPortReached && (
+                    {hasPortReached   && (
                         <Suspense fallback={<div className="text-center py-5">Loading portfolio...</div>}>
                             <SectionPortifolio muda={setEstportifolio} estado={estportifolio}/>
                         </Suspense>
@@ -205,7 +198,7 @@ useEffect(() => {
                 </div>
                 {/* <!-- /Portfolio Section --> */}
                 {/* <!-- Testimonials Section --> */}
-                <div ref={targetCurRef} style={{ background: hasCurReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div ref={targetCurRef} style={{ height: '1px' }}></div>
                 <SectionCursos estado={estcurso} abremodal={setModalcurso} geradados={setDadoscurso} gerapublico={setDadospublico}/>
                 <SectionTestimonials/>
                 {/* <!-- /Testimonials Section --> */}
@@ -214,7 +207,7 @@ useEffect(() => {
                 {/* <!-- /Team Section --> */}
                 {/* <!-- Pricing Section --> */}
                 {/* <SectionPricing exibe={true}/> */}
-                <div ref={targetLivRef} style={{ background: hasLivReached ? 'white' : 'lightcoral', height: '1px' }}></div>
+                <div ref={targetLivRef} style={{ height: '1px' }}></div>
                 <SectionLivraria estado={estlivro} open={AbreModalLivro}/>
                 {/* <!-- /Pricing Section --> */}
                 {/* <!-- Faq Section --> */}

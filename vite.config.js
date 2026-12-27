@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     base: './',
 
     build: {
@@ -27,6 +27,9 @@ export default defineConfig({
                 'resources/js/app.jsx'
             ],
             refresh: true,
+            buildDirectory: process.env.VITE_APP_ENV === 'DEV'
+                ? 'build-dev'
+                : 'build',
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
@@ -72,4 +75,4 @@ export default defineConfig({
             clientPort: 5173,
         }
     },
-});
+}));
