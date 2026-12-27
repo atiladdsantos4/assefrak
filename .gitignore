@@ -3,6 +3,11 @@
 .env
 .env.backup
 .env.production
+.env.*
+!.env.example
+!.env.*.example
+# Environment backup files
+.env_*.txt
 .phpactor.json
 .phpunit.result.cache
 /.codex
