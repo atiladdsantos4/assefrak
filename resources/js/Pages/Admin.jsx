@@ -119,7 +119,7 @@ const Main = ({ appName }) => {
   const imagem  = import.meta.env.VITE_APP_ENDPOINT_IMG
   const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
   const [view,setView] = useState(null)
-  const [telaatual,setTelaatual] = useState('CriarAtendimento');
+  const [telaatual,setTelaatual] = useState('Tratamento');
   const [ambiente,setAmbiente] = useState(null);
   const [param,setParam] = useState(null);
   const [paramestado,setParamestado] = useState(null);

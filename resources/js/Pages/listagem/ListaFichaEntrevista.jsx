@@ -136,7 +136,7 @@ const ListaFichaEntrevista = (props) => {
                     <CTableDataCell>{item.fie_id_fie}</CTableDataCell>
                     <CTableDataCell>{item.fie_acolhido.aco_name}</CTableDataCell>
                     <CTableDataCell>{item.fie_colaborador.col_name}</CTableDataCell>
-                    <CTableDataCell>{item.fie_id_fie != null ? item.fie_id_fie :(<CBadge color="info" textColor='dark'>Não Vinculado</CBadge>)}</CTableDataCell>
+                    <CTableDataCell>{item.fie_id_tra != null ? item.fie_id_tra :(<CBadge color="info" textColor='dark'>Não Vinculado</CBadge>)}</CTableDataCell>
                     <CTableDataCell>{item.fie_ativo == 1 ? (<CBadge color="success" textColor='white'>Ativa</CBadge>) :(<CBadge color="info" textColor='danger'>Suspensa</CBadge>)}</CTableDataCell>
                     <CTableDataCell>{item.fie_created_at}</CTableDataCell>
                     <CTableDataCell style={{textAlign:'center'}}><ItensAcao load={item.fie_loadexclui} id={item.fie_id_fie}/></CTableDataCell>
@@ -153,7 +153,10 @@ const ListaFichaEntrevista = (props) => {
      let valor =  event.target.value
      if( valor.trim() != ''){
         let lista = listafiltro.filter(
-            (item)=>item.fie_descricao.toLowerCase().includes(valor.toLowerCase())
+            (item)=>item.fie_acolhido.aco_name.toLowerCase().includes(valor.toLowerCase()) ||
+                    item.fie_colaborador.col_name.toLowerCase().includes(valor.toLowerCase()) ||
+                    Number(item.fie_id_tra) === Number(valor) ||
+                    Number(item.fie_id_fie) === Number(valor)
         )
         console.log(lista)
         setListafic(lista.slice(0,qtderegistrospagina))

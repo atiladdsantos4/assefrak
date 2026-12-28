@@ -63,6 +63,7 @@ class TratamentoResource extends JsonResource
                 'tra_pri_impressao' => $this->tra_pri_impressao,
                 'tra_id_stt' => $this->tra_id_stt,
                 'tra_ficha' => $this->entrevista != null ? $this->entrevista->fie_id_fie : null,
+                'tra_ficha_dados' => $this->entrevista != null ? $this->entrevista : null,
                 'tra_created_at' => Carbon::parse($this->tra_created_at)->format('d/m/Y H:i:s'),
                 'tra_updated_at' => $this->tra_updated_at != null ? Carbon::parse($this->tra_updated_at)->format('d/m/Y H:i:s') : null,
             ];
