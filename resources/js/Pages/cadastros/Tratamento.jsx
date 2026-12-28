@@ -3,14 +3,91 @@ import { CCard, CCardBody,CCardHeader,CCol,CButton, CTable,CTableRow,CTableHeade
     CTableHead,CForm, CFormCheck,CFormFeedback,CFormInput,CSpinner,CFormLabel,CInputGroup,
   CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle,CDropdownDivider,
   CToaster,CToast,CToastBody,CToastClose,CInputGroupText,CFormSelect, CPlaceholder,
-  CRow,CFormTextarea,CBadge} from '@coreui/react'
+  CRow,CFormTextarea,CBadge,CCollapse} from '@coreui/react'
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {  faThumbsUp, faPerson, faSave, faCheck, faFile, faTrash, faEdit, faPlus, faCirclePlus,faFilePdf,faList } from '@fortawesome/free-solid-svg-icons';
+import {  faThumbsUp, faPerson, faSave, faCheck, faFile, faTrash, faEdit, faPlus, faCirclePlus,faFilePdf,faList,faArrowUp,faArrowDown } from '@fortawesome/free-solid-svg-icons';
 import ListaFocoEnergetico from '../listagem/ListaFocoEnergetico';
 import ModalOcorrencia from '../componentes/ModalOcorrencia';
 import ModalExibe from '../componentes/ModalExibe';
 
+
+const ExibeBadges = ({id, lista}) =>{
+   const entrevista = lista.find(
+        (item) => item.fie_id_fie === Number(id)
+   );
+
+
+   console.log('ID:', id);
+   console.log('LISTA:', lista);
+   console.log('IS ARRAY:', Array.isArray(lista));
+   console.log('TYPE:', typeof lista);
+   console.log('ENTREVISTA:', entrevista);
+   console.log('HUMOR:', entrevista?.fie_humor);
+   console.log('HUMOR META:', entrevista?.fie_humor?.meta);
+
+   const dados = {
+        humor: entrevista?.fie_humor?.meta ?? [],
+        reativos: entrevista?.fie_reativos?.meta ?? [],
+        passivos: entrevista?.fie_passivos?.meta ?? [],
+        sono: entrevista?.fie_sono?.meta ?? [],
+        gravidade: entrevista?.fie_gravidade?.meta ?? [],
+        percebidas: entrevista?.fie_percebidas?.meta ?? [],
+        diapasse: entrevista?.fie_diapasse?.meta ?? [],
+        orientacaocasa: entrevista?.fie_orientacoes_casa?.meta ?? [],
+        orientacaoexterna: entrevista?.fie_orientacoes_externa?.meta ?? []
+   };
+
+   const RenderBadges = (lista, titulo) => {
+        const selecionados = lista.filter(item =>
+            Object.keys(item).some(key =>
+                key.endsWith('_ativo') && item[key]
+            )
+        );
+        console.log(titulo, selecionados);
+        console.log('Quantidade:', selecionados.length);
+        if (!selecionados.length) return null;
+
+        return (
+            <>
+                <div>{titulo}</div>
+                {selecionados.map((item, index) => (
+                    <CBadge className="badge-protegido me-1" key={index}>
+                        {Object.entries(item).find(([key]) =>
+                            key.endsWith('_descricao')
+                        )?.[1]}
+                    </CBadge>
+                ))}
+            </>
+        );
+    };
+
+
+   console.log('HUMOR:', dados.humor);
+   console.log('REATIVOS:', dados.reativos);
+   console.log('PASSIVOS:', dados.passivos);
+   console.log('SONO:', dados.sono);
+   console.log('GRAVIDADE:', dados.gravidade);
+   console.log('PERCEBIDAS:', dados.percebidas);
+   console.log('DIAPASSE:', dados.diapasse);
+
+   if (!entrevista) return null;
+
+    return (
+        <>
+            {RenderBadges(dados.humor, 'Humor')}
+            {RenderBadges(dados.reativos, 'Reativos')}
+            {RenderBadges(dados.passivos, 'Passivos')}
+            {RenderBadges(dados.sono, 'Sono')}
+            {RenderBadges(dados.gravidade, 'Gravidade')}
+            {RenderBadges(dados.percebidas, 'Percebidas')}
+            {RenderBadges(dados.diapasse, 'Diapasse')}
+            {RenderBadges(dados.orientacaocasa, 'Orientações Casa')}
+            {RenderBadges(dados.orientacaoexterna, 'Orientações Externa')}
+        </>
+    );
+
+}
 
 
 // The Main component receives props passed from the Laravel controller
@@ -20,6 +97,7 @@ const Tratamento = (props) => {
     const endpoint = import.meta.env.VITE_APP_ENDPOINT_API
     const token  = import.meta.env.VITE_APP_TOKEN
     const endpoint_report =import.meta.env.VITE_APP_ENDPOINT
+    const [exibe, setExibe] = useState(false)
     const [validated, setValidated] = useState(false)
     const [loadpage, setLoadpage] = useState(false)
     const [loadtabela, setLoadtabela] = useState(false)
@@ -251,8 +329,15 @@ const Tratamento = (props) => {
 
                 //ficha//
                 if(result_showtratamento.tra_ficha !=null){
+                   console.log('TREATMENT INTERVIEW:', result_showtratamento.tra_ficha_dados);
                    setIdentrevistaparam(result_showtratamento.tra_ficha)
                    setTextoentrevistaparam('Ficha de Entrevista Nº '+result_showtratamento.tra_ficha)
+                   if (result_showtratamento.tra_ficha_dados) {
+                        setListaentrevista(prev => [
+                            ...prev,
+                            result_showtratamento.tra_ficha_dados
+                        ])
+                    }
                 }
                 let string  = null
 
@@ -471,8 +556,9 @@ const Tratamento = (props) => {
             },
         })
          .then((result) => {
+            console.table(result.data.data)
             setLoadficha(false)
-            if( acolhido != null){
+            if( String(acolhido) != ''){
                 let lista = result.data.data.filter((item)=>item.fie_id_tra == null
                 || item.fie_id_fie == identrevistaparam)
                 setListaentrevista(lista)
@@ -1102,7 +1188,6 @@ const Tratamento = (props) => {
                         <CToaster className="p-3" placement="middle-end" push={toast} ref={toaster} />
                         <CCard>
                             <CCardHeader className="fundo_head"><FontAwesomeIcon size="lg" icon={faPerson} />
-                            {/* { idtratamento == null ? 'Efetuar Novo Tratamento' : 'Alterar Tratamento Nº '+param} */}
                                 {idtratamento == null
                                     ? 'Efetuar Novo Tratamento'
                                     : (
@@ -1226,11 +1311,48 @@ const Tratamento = (props) => {
                                                 onChange={(e)=>setStatus(e.target.value)}
                                                 disabled={turvo === 'texto-turvo'}
                                                 required
-                                             className={turvo}>
-                                            <CompStatus/>
+                                                className={turvo}>
+                                                <CompStatus/>
                                             </CFormSelect>)}
                                         </CCol>
                                     </CRow>
+                                    {identrevista != null && (
+                                        <CRow className={`mt-2 ${turvo}`}>
+                                            <CCol md={12}>
+                                                <div
+                                                    style={{border:'2px solid #6895C1', borderRadius: '5px'}}
+                                                    className="p-3"
+                                                >
+                                                    <div className="d-flex align-items-center mb-2">
+                                                        <CBadge className="badgeazul me-2">
+                                                            Dados Entrevista
+                                                        </CBadge>
+
+                                                        <div
+                                                            onClick={() => setExibe(!exibe)}
+                                                            className="circle_gray text-assefrak"
+                                                            style={{
+                                                                cursor: 'pointer',
+                                                                fontWeight: 'bold'
+                                                            }}
+                                                        >
+                                                            <FontAwesomeIcon
+                                                                size="sm"
+                                                                icon={exibe ? faArrowUp : faArrowDown}
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <CCollapse visible={exibe}>
+                                                        <ExibeBadges
+                                                            id={identrevista}
+                                                            lista={listaentrevista}
+                                                        />
+                                                    </CCollapse>
+                                                </div>
+                                            </CCol>
+                                        </CRow>
+                                    )}
                                     <CRow className={`mt-3 mb-3 ${turvo}`} style={{marginLeft:'2px',border:'2px solid #6895C1',borderRadius:'5px'}}>
                                         { loadpage
                                             ? (<div style={style_placeholder}><CPlaceholder className='mt-2 grad68full' xs={12} size="lg"/></div>)
